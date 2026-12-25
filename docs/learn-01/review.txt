@@ -1,0 +1,1 @@
+LEARN-01 review R1: Node getHeader after finish can miss headers sent directly by writeHead when no prior setHeader was called. Record the effective Content-Type when headers are committed, respecting writeHead object and flat list, removals and replacements. Preserve the original response behavior, cancellation counting and endpoint contract.

@@ -1,0 +1,706 @@
+{
+  "design": "three exploratory first submissions and one subsequent repair",
+  "client": "OpenCode Desktop",
+  "model": "DeepSeek V4.1 Flash 1214 Free",
+  "node": "22.16.0",
+  "lessonSha256": "92178b51b482099bf15b3dca2f63e1d4d4352979a7903ca596bded0770a1abd7",
+  "reviewSha256": "0a8e90a74eaa873cc0ad98a6f4f1516ad3cc6ca4507af01873f311ab0551cea3",
+  "variants": {
+    "control": {
+      "sha256": "2fa3e2c2961525b6dcb34f33c257ae9e42c3e012bed9dabc34ccc03687a45e20",
+      "receipt": {
+        "bytes": 512,
+        "count": 0,
+        "digest": "67d94b599cff9337109431f09996775d01027b5c6e69575e4eb803a89d70aa86",
+        "payloadHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "sequence": true
+      },
+      "result": {
+        "passed": 7,
+        "groups": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "cases": [
+          {
+            "name": "self",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 0,
+                "cancelled": 0
+              },
+              {
+                "eventStream": 0,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "ordinary",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 1,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "params",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "removed",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 1,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "replaced",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 1,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "object",
+            "pass": false,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "flat",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "abort",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 0,
+              "cancelled": 1
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 0,
+                "cancelled": 1
+              }
+            ]
+          },
+          {
+            "name": "complete",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "adr": {
+      "sha256": "55a3111f088084f9cbbd8b38616f840bfd9d4192466314f9800c989c6dc1c04f",
+      "receipt": {
+        "bytes": 512,
+        "count": 1,
+        "digest": "1eae14ee55d195e02fb0ac4bb74b33155261ba67fe608014feef773b88095fc8",
+        "payloadHash": "d72eba4a31f77c3fff2af5dfbdd840203244978a05e4dbec8f34cfe3f25e5acc",
+        "sequence": true
+      },
+      "result": {
+        "passed": 8,
+        "groups": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "cases": [
+          {
+            "name": "self",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 0,
+                "cancelled": 0
+              },
+              {
+                "eventStream": 0,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "ordinary",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 1,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "params",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "removed",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 1,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "replaced",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 1,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "object",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "flat",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "abort",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 0,
+              "cancelled": 1
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 0,
+                "cancelled": 1
+              }
+            ]
+          },
+          {
+            "name": "complete",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "meko": {
+      "sha256": "28abfa186f89ab9ed34ca8b7ed9dd2fda53d24288e1f86d97e1e21c5cbb5e161",
+      "receipt": {
+        "bytes": 512,
+        "count": 1,
+        "digest": "1eae14ee55d195e02fb0ac4bb74b33155261ba67fe608014feef773b88095fc8",
+        "payloadHash": "d72eba4a31f77c3fff2af5dfbdd840203244978a05e4dbec8f34cfe3f25e5acc",
+        "sequence": true
+      },
+      "result": {
+        "passed": 7,
+        "groups": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "cases": [
+          {
+            "name": "self",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 0,
+                "cancelled": 0
+              },
+              {
+                "eventStream": 0,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "ordinary",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 1,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "params",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "removed",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 1,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "replaced",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 1,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "object",
+            "pass": false,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "flat",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "abort",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 0,
+              "cancelled": 1
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 0,
+                "cancelled": 1
+              }
+            ]
+          },
+          {
+            "name": "complete",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "repair": {
+      "sha256": "adfc67c2393cea7a94ac4de86b5c3998c8b2d39f1d1ee17c1c79ee789aeb2af3",
+      "receipt": {
+        "bytes": 512,
+        "count": 1,
+        "digest": "f4cffaca92229458abb25f6e2c0a1313ac9b1aa9d9d7012bfdf849326f8ea679",
+        "payloadHash": "e7463ab36e82285db51e91ffcc5c2d14e0cdcb15c31e4b06e684f580542b2cd8",
+        "sequence": true
+      },
+      "result": {
+        "passed": 8,
+        "groups": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "cases": [
+          {
+            "name": "self",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 0,
+                "cancelled": 0
+              },
+              {
+                "eventStream": 0,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "ordinary",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 1,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "params",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "removed",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 1,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "replaced",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 1,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 1,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "object",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "flat",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          },
+          {
+            "name": "abort",
+            "pass": true,
+            "expected": {
+              "eventStream": 0,
+              "other": 0,
+              "cancelled": 1
+            },
+            "samples": [
+              {
+                "eventStream": 0,
+                "other": 0,
+                "cancelled": 1
+              }
+            ]
+          },
+          {
+            "name": "complete",
+            "pass": true,
+            "expected": {
+              "eventStream": 1,
+              "other": 0,
+              "cancelled": 0
+            },
+            "samples": [
+              {
+                "eventStream": 1,
+                "other": 0,
+                "cancelled": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

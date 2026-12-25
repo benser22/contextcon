@@ -122,6 +122,20 @@ Stop the demo with Ctrl+C. To stop only this optional lab and keep its volume:
 
 Use a new approved synthetic rule and a fresh dedicated datapack. Freeze acceptance criteria first. Give agents identical clean starting copies and prompts with no answers, historical results or evaluator files. Do not give them this finished tree as their starting context. Keep the evaluator and credentials outside their reach. Record delivery before edits, freeze first submissions, run the independent checks and separate later fixes. A new trial produces its own evidence. The replay and the optional transport check do not perform those steps.
 
+## 6. LEARN-01: learning from review
+
+A separate exploratory experiment compared three first submissions by OpenCode / DeepSeek V4.1 Flash 1214 Free on a new HTTP response classification task:
+
+| First submission | Independent HTTP groups |
+|---|---:|
+| No memory | 7/8 |
+| Local ADR | 8/8 |
+| Meko | 7/8 |
+
+Meko and the local ADR delivered byte-identical lesson text. Meko did not improve the first code submission. A subsequent targeted repair retrieved a new diagnosis from Meko in a new session and reached **8/8**, with the three initial submissions unchanged. This demonstrates a review-and-repair workflow, not causal superiority over local ADR. One session per arm, manually supervised separate folders, fixed order.
+
+[LEARN-01 evidence and exact evaluation replay](docs/learn-01/README.md). From that directory run node replay.mjs with Node 22; no live model or Meko service is required to recalculate recorded scores.
+
 ## License
 
 Copyright (c) 2026 Benjamín Serrano Friedlander. 22 Studios is the project brand.

@@ -1,0 +1,1 @@
+Clasificar una respuesta según el Content-Type efectivo cuando se confirman las cabeceras. No conservar una clasificación anticipada si después se retiran o reemplazan cabeceras. Considerar tanto objetos como listas planas de cabeceras.
