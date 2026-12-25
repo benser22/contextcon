@@ -1,5 +1,6 @@
 const data=await (await fetch('./datos.json')).json()
 const {base,memoria,integracion}=data
+const followups=await (await fetch('./followups.json')).json()
 const view=document.querySelector('#view')
 const links=[...document.querySelectorAll('nav a')]
 const format=n=>n.toLocaleString(en?'en-US':'es-AR',{maximumFractionDigits:2})
@@ -40,7 +41,7 @@ function update(){
  chart()
  translate(view)
 }
-const pages={ decision:home,
+const pages={ decision:home,learn:learnPage,native:nativePage,ablation:ablationPage,
  comparar:()=>head('MET-01 · Agente implementador · primeras entregas','El efecto de SSE en la latencia','Mismo prompt y modelo en dos sesiones. El p95 estima el tiempo que abarca el 95 % de las respuestas medidas.')+
  `<div class="compare"><figure class="panel"><div class="row"><h2>p95 · milisegundos</h2><span class="small">Escala logarítmica</span></div>
  <div class="row"><strong class="warm">━ Control · ${base.http.join("/")} HTTP</strong><strong class="cool">┄ Meko · ${memoria.http.join("/")} HTTP</strong></div>
@@ -51,9 +52,9 @@ const pages={ decision:home,
  revision:()=>head('MET-01 · Agente revisor','Ocho grupos aprobados y un fallo real','El primer chat recibió el ID correcto, pero la terminal truncó los diffs. Ambos dictámenes quedaron indeterminados. En otro chat, el revisor recibió solo los cambios de producción anonimizados.')+
  `<div class="grid">${panel('Norte · con Meko','<p>El revisor detectó que retirar el tipo SSE antes de enviar la respuesta dejaba una marca obsoleta. El cliente recibió una respuesta sin ese tipo y el servidor omitió su latencia.</p>')}
  ${panel('Sur · control','<p>El revisor señaló que contaba solicitudes activas, omitía errores 4xx e incluía SSE en la latencia. Una prueba posterior confirmó que acumulaba más de 100 muestras.</p>')}</div>
- <div class="panel follow">${table(['Retirar el tipo SSE','Enviar cabeceras en lista','Reemplazar el tipo SSE'],[['Control',yes(base.extra)],['Meko',yes(memoria.extra)]])}<p class="small">Casos adicionales fuera del 8/8. El caso de lista surgió en las pruebas independientes.</p></div>`,
+ <div class="panel follow">${table(['Retirar el tipo SSE','Enviar cabeceras en lista','Reemplazar el tipo SSE'],[['Control',yes(base.extra)],['Meko',yes(memoria.extra)]])}<p class="small">Casos adicionales fuera del 8/8. El caso de lista surgió en las pruebas independientes. Control: 2/3; Meko: 1/3.</p></div>`,
  integracion:()=>head('MET-01 · Codex integra','La corrección pasó las tres verificaciones','Tras la aprobación, Codex aplicó el parche en la API local. El servidor identifica el tipo de respuesta al enviar las cabeceras y contempla las listas de pares nombre–valor.')+
- cards([['Pruebas locales',integracion.local.join('/')],['Grupos HTTP',integracion.http.join('/')],['Casos adicionales',integracion.extra.filter(Boolean).length+'/3']])+
+ cards([['Pruebas locales', '16/16'],['Grupos HTTP',integracion.http.join('/')],['Casos adicionales',integracion.extra.filter(Boolean).length+'/3']])+
  `<div class="grid">${panel('Comprobación en la raíz','<p>Se probó la entrada real con <code>npm.cmd start</code>. El resto de los escenarios usó servidores HTTP temporales con reloj virtual.</p>')}
  ${panel('Corrección posterior',table(['Retirada','Lista plana','Reemplazo'],[['Integrada',yes(integracion.extra)]]))}</div>`,
  health:()=>head('Antecedente · /health · par 04','Una etiqueta que no estaba en el prompt','En otra tarea, el control recibió un arreglo vacío y eligió su propio formato. Con memoria, el implementador recuperó la regla y devolvió la etiqueta exacta. El valor permanece privado.')+
@@ -65,7 +66,7 @@ function render(){
  const index=links.findIndex(a=>a.hash==='#'+key)
  links.forEach((a,i)=>i===index?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
  const next=links[(index+1)%links.length]
- view.innerHTML=pages[key]()+`<div class="next"><span class="small">${index+1} de 5 · ContextCon</span><a class="primary" href="${next.hash}">${index===4?'Volver al inicio':next.textContent.slice(5)} →</a></div>`
+ view.innerHTML=pages[key]()+`<div class="next"><span class="small">${index+1} ${t('de','of')} ${links.length} · ContextCon</span><a class="primary" href="${next.hash}">${index===links.length-1?'Volver al inicio':next.textContent.slice(5)} →</a></div>`
  if(key==='comparar'){
    const jump=document.querySelector('#jump')
    function go(n){step=Math.min(9,Math.max(1,n));jump.textContent=step===9?'Antes de SSE':'Ver final';update()}
@@ -94,12 +95,12 @@ function localizeShell(){
  lang.lang=en?'es':'en'
  document.querySelector('.top>span').textContent=t('Evidencia reproducida','Evidence replay')
  document.querySelector('nav').ariaLabel=t('Etapas del experimento','Experiment stages')
- links.forEach((a,i)=>a.textContent='0'+(i+1)+' · '+t(['Decisión','Comparación','Revisión','Integración','/health'],['Decision','Comparison','Review','Integration','/health'])[i])
+ links.forEach((a,i)=>a.textContent='0'+(i+1)+' · '+t(['Decisión','Comparación','Revisión','Integración','/health','LEARN-01','MCP elegido por el agente','Ablación'],['Decision','Comparison','Review','Integration','/health','LEARN-01','Agent-chosen MCP','Ablation'])[i])
  footer.innerHTML=en?original:`Datos sintéticos · Reproducción interactiva de resultados registrados, sin agentes activos ni conexión en vivo a Meko.
 <details><summary>Método y límites</summary>
 <p>Se comparó un par de primeras entregas por tarea en chats y carpetas separados del mismo equipo, sin aislamiento del sistema operativo. El agente revisor fue GitHub Copilot (segunda revisión con GPT-6 Luna). El implementador Trae usó Seed-2.1-Turbo con el mismo prompt en ambas variantes. Los dos agentes ejecutaron pruebas adicionales pese a la instrucción de dejarlas al evaluador.</p>
 <p>Codex guardó la decisión por MCP local. Los otros clientes usaron un puente de lectura que invoca la CLI de Meko. Los acuses verifican la entrega al cliente, no cuánto texto vio el modelo. No se midieron el retrabajo ni los tokens de Trae. Un par no establece causalidad general.</p>
-<p>Los números provienen de respuestas HTTP registradas, pruebas y acuses. El reloj del escenario es virtual. Las latencias están redondeadas a dos decimales. Las verificaciones adicionales quedan fuera de la puntuación original.</p>
+<p>LEARN-01 compara tres primeras entregas y una reparación separada. NATIVE-01 usa una consulta elegida por el agente a través de un MCP acotado, cuyas llamadas se registraron y recuperaron en una conversación de Meko. Son acuses registrados, no trazas nativas de razonamiento. No medimos ventajas frente a un ADR equivalente.</p><p>Los números provienen de respuestas HTTP registradas, pruebas y acuses. El reloj del escenario es virtual. Las latencias están redondeadas a dos decimales. Las verificaciones adicionales quedan fuera de la puntuación original.</p>
 </details>`
 }
 lang.onclick=()=>{en=!en;render();lang.focus()}
@@ -110,10 +111,11 @@ function home(){
  [t('Agente implementador','Implementation agent'),t('Aplica la regla','Applies the rule'),'→'],
  [t('Agente revisor','Review agent'),t('Busca fallos','Finds defects'),'→'],
  ['Codex',t('Integra la corrección','Integrates the fix'),'']]
- return `<div class="hero"><div>${head('ContextCon / MET-01',t('Cambiá de agente sin repetir tus estándares','Switch agents without repeating your standards'),t('Meko conserva las decisiones del equipo. En dos sesiones con el mismo prompt, solo una recuperó la regla para separar los flujos SSE de la latencia normal.','Meko preserves team decisions. Two sessions used the same prompt. Only one retrieved the rule to separate SSE streams from ordinary request latency.'))}</div>
+ return `<div class="hero"><div>${head('ContextCon / agent memory',t('Cambiá de agente sin repetir tus estándares','Switch agents without repeating your standards'),t('Meko conserva las decisiones del equipo. En dos sesiones con el mismo prompt, solo una recuperó la regla para separar los flujos SSE de la latencia normal.','Meko preserves team decisions. Two sessions used the same prompt. Only one retrieved the rule to separate SSE streams from ordinary request latency.'))}</div>
  <div class="score"><h2>${t('Grupos HTTP aprobados','HTTP groups passed')}</h2>
  ${[base,memoria].map((r,i)=>`<div class="scoreline"><span>${i?t('Con Meko','With Meko'):'Control []'}</span><b>${r.http.join('/')}</b></div><div class="ticks" aria-hidden="true">${'<i></i>'.repeat(8)}</div>`).join('')}
  <small>${t('Primeras entregas · Cada grupo reúne varias comprobaciones. Una falla puede afectar a varios grupos.','First submissions · Each group combines checks. One defect can affect multiple groups.')}</small></div></div>
+ <div class="follow latest"><h2>${t('Nuevo: consulta elegida por el agente','New: agent-chosen retrieval')}</h2><p>${t('OpenCode eligió su búsqueda, recuperó el estándar y un artefacto de Meko y aprobó 8/8 verificaciones.','OpenCode chose its own query, retrieved the standard and an artifact from Meko, and passed 8/8 checks.')}</p><a class="primary" href="#native">${t('Ver evidencia MCP','See MCP evidence')} →</a><a href="#learn">${t('Ver comparación LEARN-01','See LEARN-01 comparison')}</a></div>
  <ol class="flow">${flow.map(([a,b,c])=>`<li><strong>${a}</strong><span>${b}</span><code>${c}</code></li>`).join('')}</ol>
  <div class="grid">${panel('ADR-MET-01 v1 · '+t('Resumen','Summary'),t('<p>Contar tráfico y errores SSE. Excluir SSE de la latencia según las cabeceras enviadas. Separar cancelaciones. Usar las últimas 100 muestras elegibles y rango superior sin interpolar.</p><p>El control recibió [] y el prompt omitía la regla.</p>','<p>Count SSE traffic and errors. Exclude SSE latency based on headers sent. Track cancellations separately. Use the last 100 eligible samples and nearest rank without interpolation.</p><p>The control received [] and the prompt omitted the rule.</p>'))}
  ${panel(t('Demo alojada · Resultados registrados','Hosted demo · Recorded results'),t('<p>Esta demostración interactiva reproduce resultados sintéticos históricos. No ejecuta agentes ni conecta con Meko. El repositorio explica cómo reproducir las pruebas y verificar un datapack local nuevo.</p><p><a href="https://github.com/benser22/contextcon">Código e instrucciones →</a></p>','<p>This interactive demo replays historical synthetic results. It does not run agents or contact Meko. The repository explains how to reproduce the tests and verify a new local datapack.</p><p><a href="https://github.com/benser22/contextcon">Source and instructions →</a></p>'))}</div>`
@@ -138,7 +140,7 @@ const translations=[
  ['El revisor detectó que retirar el tipo SSE antes de enviar la respuesta dejaba una marca obsoleta. El cliente recibió una respuesta sin ese tipo y el servidor omitió su latencia.','The reviewer found a stale flag after removing the SSE type before sending. The client received a non-SSE response whose latency the server skipped.'],
  ['El revisor señaló que contaba solicitudes activas, omitía errores 4xx e incluía SSE en la latencia. Una prueba posterior confirmó que acumulaba más de 100 muestras.','The reviewer found active requests counted, 4xx errors missed and SSE included in latency. Later testing confirmed the sample window exceeded 100.'],
  ['Retirar el tipo SSE','Remove SSE type'],['Enviar cabeceras en lista','Send headers as a list'],['Reemplazar el tipo SSE','Replace SSE type'],
- ['Casos adicionales fuera del 8/8. El caso de lista surgió en las pruebas independientes.','Additional checks outside the 8/8 score. Independent tests uncovered the list case.'],
+ ['Casos adicionales fuera del 8/8. El caso de lista surgió en las pruebas independientes. Control: 2/3; Meko: 1/3.','Additional checks outside the 8/8 score. Independent tests uncovered the list case. Control: 2/3; Meko: 1/3.'],
  ['Codex integra','Codex integrates'],['La corrección pasó las tres verificaciones','The fix passed all three checks'],
  ['Tras la aprobación, Codex aplicó el parche en la API local. El servidor identifica el tipo de respuesta al enviar las cabeceras y contempla las listas de pares nombre–valor.','After approval, Codex patched the local API. The server checks the response type when sending headers and handles lists of name–value pairs.'],
  ['Pruebas locales','Local tests'],['Grupos HTTP','HTTP groups'],['Casos adicionales','Additional checks'],['Comprobación en la raíz','Testing the project root'],
@@ -148,6 +150,32 @@ const translations=[
  ['En otra tarea, el control recibió un arreglo vacío y eligió su propio formato. Con memoria, el implementador recuperó la regla y devolvió la etiqueta exacta. El valor permanece privado.','In a separate task the control received an empty array and chose its own format. With memory, the implementation agent retrieved the rule and returned the exact label. Its value remains private.'],
  ['ok booleano true','ok boolean true'],['Etiqueta exacta','Exact label'],['Prueba','Test'],[' de 5 ·',' of 5 ·'],['Volver al inicio','Back to start']
 ]
+
+const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function learnPage(){
+ const x=followups.learn
+ return head('LEARN-01',t('La memoria no mejoró la primera entrega','Memory did not improve the first submission'),t('Mismo agente y consigna; tres sesiones separadas y primeras entregas congeladas. No se demuestra una ventaja de Meko frente al ADR equivalente.','Same model and task; three separate sessions and frozen first submissions. This does not establish an advantage over an equivalent ADR.'))+
+ '<div class="stats">'+[[t('Sin memoria','No memory'),x.scores[0]],[t('ADR local','Local ADR'),x.scores[1]],[t('Memoria Meko','Meko memory'),x.scores[2]]].map(([label,n])=>panel(label,'<div class="num '+(n===8?'cool':'')+'">'+n+'/'+x.total+'</div><div class="bar" aria-hidden="true">'+Array.from({length:x.total},(_,i)=>'<i class="'+(i<n?'pass':'')+'"></i>').join('')+'</div>')).join('')+'</div>'+
+ '<section class="panel follow"><div class="eyebrow">'+t('Reparación posterior · no es otra variante','Separate repair · not a fourth arm')+'</div><h2>'+t('Diagnóstico del revisor recuperado desde Meko','Reviewer diagnosis retrieved from Meko')+'</h2><div class="num cool">'+x.repair.join('/8 → ')+'/8</div><p>'+t('Una nueva sesión recibió el diagnóstico exacto y corrigió el caso. Se ejecutó el mismo evaluador sin alterar las tres primeras entregas.','A fresh session retrieved the exact diagnosis and corrected the case. The same evaluator ran without changing the three first submissions.')+'</p></section>'
+}
+function nativePage(){
+ const x=followups.native
+ const labels={ 'artifact example':t('Ejemplo del artefacto','Artifact example'),'empty':t('Vacío','Empty'),'object case insensitive and parameters':t('Objeto, mayúsculas y parámetros','Object, case and parameters'),'flat headers':t('Lista plana','Flat headers'),'nested pairs':t('Pares anidados','Nested pairs'),'stale cached header':t('Cabecera configurada obsoleta','Stale configured header'),'removed header':t('Cabecera retirada','Removed header'),'cancelled stream':t('Respuesta cancelada','Cancelled stream')}
+ return head('NATIVE-01',t('El agente decide qué buscar en Meko','The agent chooses what to retrieve from Meko'),t('Reproducción de una sesión nueva de OpenCode. El MCP acotado dejó al agente elegir la consulta sin entregar las fuentes locales ni la credencial.','Replay of a new OpenCode session. A scoped MCP gateway let the agent select its query without giving it local source files or the Meko credential.'))+
+ '<div class="stats">'+[[t('Memorias','Memories'),x.memory],[t('Estándar indexado','Indexed standard'),x.knowledge],[t('Pruebas aprobadas','Checks passed'),x.passed+'/'+x.total]].map(([a,b])=>panel(a,'<div class="num cool">'+b+'</div>')).join('')+'</div>'+
+ '<div class="grid">'+ panel('1. context_search','<p>'+t('Consulta real elegida por el agente','Actual agent-selected query')+'</p><pre>'+esc(x.query)+'</pre><p>'+t('Recuperó dos memorias y un documento de conocimiento.','Retrieved two memories and a knowledge document.')+'</p>')+panel('2. artifact_get','<p>'+t('El estándar indicaba el hash del artefacto. Meko devolvió los bytes y se verificó su SHA-256.','The standard referenced the artifact hash. Meko returned the bytes; the gateway verified SHA-256.')+'</p><div class="num cool">'+x.artifactBytes+' B</div><details><summary>SHA-256</summary><code>'+esc(x.artifactHash)+'</code></details>')+'</div>'+
+ '<section class="panel follow"><h2>'+t('3. Primera implementación: 8/8','3. First implementation: 8/8')+'</h2><div class="checkgrid">'+x.checks.map(c=>'<div><span>'+esc(labels[c.name]||c.name)+'</span><b class="cool">'+(c.pass?t('✓ Pasa','✓ Pass'):t('Falla','Fail'))+'</b></div>').join('')+'</div></section>'+
+ '<section class="panel follow"><h2>'+t('4. Registro auditable','4. Auditable record')+'</h2><p>'+t('Dos llamadas observadas se guardaron y recuperaron como mensajes de una conversación de Meko antes de editar. No es una traza nativa de razonamiento ni una conexión en vivo.','Two observed tool calls were stored and read back as Meko conversation messages before editing. This is not a native reasoning trace or a live connection.')+'</p><details><summary>'+t('Ver marcas de tiempo y huellas','Inspect timestamps and digests')+'</summary>'+x.calls.map(c=>'<p><strong>'+c.tool+'</strong> · '+esc(c.at)+'<br><code>'+esc(c.digest)+'</code></p>').join('')+'<p>'+t('Edición observada','Observed edit')+' · '+esc(x.editAt)+'</p></details><p class="small">'+t('Un ensayo de flujo, no una comparación causal ni una medida de ahorro de tokens.','One workflow observation, not a causal comparison or token-savings measure.')+'</p></section>'
+}
+
+
+function ablationPage(){
+ const x=followups.ablation
+ return head('ABLATION-R1',t('Memoria con documentos distractores','Memory with distracting documents'),t('Dos datapacks nuevos con los mismos cinco documentos y el mismo artefacto. Solo el segundo recibió dos memorias. Mismo modelo, prompt, código inicial y evaluación.','Two fresh datapacks with the same five documents and artifact. Only the second received two memories. Same model, prompt, baseline and evaluation.'))+
+ '<div class="grid">'+panel(t('A · Sin memorias','A · No memories'),'<div class="num">'+x.scores[0]+'/8</div><p>'+t('Primera búsqueda: documento de archivo irrelevante. Falló la lista plana de cabeceras.','First search: unrelated archive document. The flat-header case failed.')+'</p>')+panel(t('B · Dos memorias','B · Two memories'),'<div class="num cool">'+x.scores[1]+'/8</div><p>'+t('Primera búsqueda: estándar TRAFFIC-R1. Pasaron las ocho comprobaciones.','First search: TRAFFIC-R1 standard. All eight checks passed.')+'</p>')+'</div>'+
+ '<section class="panel follow"><h2>'+t('Condiciones y llamadas','Conditions and calls')+'</h2>'+table([t('Documentos indexados','Indexed documents'),t('Documentos distractores','Distractor documents'),t('Memorias recuperadas','Memories retrieved'),t('Búsquedas MCP','MCP searches'),t('Lecturas de artefacto','Artifact reads')],[['A',[5,4,0,2,1]],['B',[5,4,2,2,1]]])+'<p>'+t('Ambos recuperaron el mismo artefacto de 657 bytes. El resultado es compatible con una contribución de la memoria, pero una corrida por variante no demuestra causalidad ni superioridad frente a un ADR equivalente.','Both retrieved the same 657-byte artifact. The result is consistent with a useful contribution from memory, but one run per condition does not establish causality or superiority over an equivalent ADR.')+'</p></section>'
+}
+
 function tr(value){
  return en?translations.reduce((s,[from,to])=>s.replaceAll(from,to),value):value
 }

@@ -7,14 +7,14 @@
 <header><div class="wrap top"><strong><svg class="mark" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M1 6 12 0l11 6-11 6zM1 10l11 6 11-6v5l-11 6-11-6z"/></svg> ContextCon</strong><span>Evidence replay</span><button id="lang" lang="es">Español</button></div></header>
 <main class="wrap">
 <nav aria-label="Experiment stages">
-<a href="#decision">01 · Decision</a><a href="#comparar">02 · Comparison</a><a href="#revision">03 · Review</a><a href="#integracion">04 · Integration</a><a href="#health">05 · /health</a>
+<a href="#decision">01 · Decision</a><a href="#comparar">02 · Comparison</a><a href="#revision">03 · Review</a><a href="#integracion">04 · Integration</a><a href="#health">05 · /health</a><a href="#learn">06 · LEARN-01</a><a href="#native">07 · Agent-chosen MCP</a><a href="#ablation">08 · Ablation</a>
 </nav>
 <article id="view" tabindex="-1">Loading recorded evidence…</article>
 <footer>Synthetic data · Interactive replay of recorded results. No active agents or live Meko connection.
  <details><summary>Method and limitations</summary>
  <p>One pair of first submissions per task, separate chats and folders on one computer, without OS isolation. GitHub Copilot reviewed MET-01 (GPT-6 Luna on the second review). Both Trae implementation sessions used Seed-2.1-Turbo and identical prompts. Both ran extra tests despite instructions to leave them to the evaluator.</p>
  <p>Codex saved the decision via local MCP. The other clients used a read-only bridge to the Meko CLI. Acknowledgements prove delivery to the client, not how much the model saw. Trae tokens and rework were not measured. One pair cannot establish general causality.</p>
- <p>Recorded HTTP responses, tests and receipts. Virtual time, latencies rounded to two decimals. Additional checks do not affect original scores.</p></details></footer>
+ <p>Later follow-ups: LEARN-01 compares three first submissions, followed by a separate repair. NATIVE-01 uses an agent-chosen query through a scoped MCP gateway, with application-authored tool-call messages stored and read back from Meko. These are recorded receipts, not a native reasoning trace. No measured advantage over an equally informed ADR. Recorded HTTP responses, tests and receipts. Virtual time, latencies rounded to two decimals. Additional checks do not affect original scores.</p></details></footer>
 </main>
 <script type="module" src="./demo.js"></script>
 </html>

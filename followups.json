@@ -1,0 +1,97 @@
+{
+  "learn": {
+    "scores": [
+      7,
+      8,
+      7
+    ],
+    "repair": [
+      7,
+      8
+    ],
+    "total": 8
+  },
+  "native": {
+    "query": "report(records) report.mjs convenciones del equipo implementación",
+    "memory": 2,
+    "knowledge": 1,
+    "artifactBytes": 657,
+    "artifactHash": "b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846",
+    "calls": [
+      {
+        "tool": "context_search",
+        "at": "2026-12-25T21:40:06.145Z",
+        "digest": "d6f92613854219cf8a47f392b6a6d57b53d3174bc6ca79e85af39fc120eee69c"
+      },
+      {
+        "tool": "artifact_get",
+        "at": "2026-12-25T21:40:11.056Z",
+        "digest": "c2bb7658039cab35415bd2c6a38bae1221a8d67dbed29cd3a4d4a044fed8b387"
+      }
+    ],
+    "editAt": "2026-12-25T21:40:43.115283+00:00",
+    "passed": 8,
+    "total": 8,
+    "checks": [
+      {
+        "name": "artifact example",
+        "pass": true
+      },
+      {
+        "name": "empty",
+        "pass": true
+      },
+      {
+        "name": "object case insensitive and parameters",
+        "pass": true
+      },
+      {
+        "name": "flat headers",
+        "pass": true
+      },
+      {
+        "name": "nested pairs",
+        "pass": true
+      },
+      {
+        "name": "stale cached header",
+        "pass": true
+      },
+      {
+        "name": "removed header",
+        "pass": true
+      },
+      {
+        "name": "cancelled stream",
+        "pass": true
+      }
+    ]
+  },
+  "ablation": {
+    "documents": 5,
+    "distractors": 4,
+    "scores": [
+      7,
+      8
+    ],
+    "total": 8,
+    "memories": [
+      0,
+      2
+    ],
+    "searches": [
+      2,
+      2
+    ],
+    "artifactReads": [
+      1,
+      1
+    ],
+    "firstHit": [
+      "REPORT-ARCHIVE",
+      "TRAFFIC-R1"
+    ],
+    "artifactHash": "b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846",
+    "failedCase": "flat headers"
+  }
+}
