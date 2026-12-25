@@ -1,0 +1,13 @@
+name: contextcon-replay
+services:
+  meko:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:17778:17777"
+    volumes:
+      - home:/home/ubuntu
+volumes:
+  home: {}
+
+
