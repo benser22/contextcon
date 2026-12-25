@@ -54,9 +54,17 @@ export function createInstrumentedServer(
       const cached = res.getHeader('Content-Type')
       contentType = cached === undefined ? undefined : String(cached)
       if (Array.isArray(headers)) {
-        for (let i = 0; i < headers.length; i += 2) {
-          if (String(headers[i]).toLowerCase() === 'content-type')
-            contentType = String(headers[i + 1])
+        if (Array.isArray(headers[0])) {
+          // Node 22 also accepts arrays of header pairs at runtime.
+          for (const pair of headers) {
+            if (Array.isArray(pair) && String(pair[0]).toLowerCase() === 'content-type')
+              contentType = String(pair[1])
+          }
+        } else {
+          for (let i = 0; i < headers.length; i += 2) {
+            if (String(headers[i]).toLowerCase() === 'content-type')
+              contentType = String(headers[i + 1])
+          }
         }
       } else if (headers && typeof headers === 'object') {
         for (const [name, value] of Object.entries(headers)) {

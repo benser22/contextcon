@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const read=n=>fs.readFileSync(new URL(n,import.meta.url));
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const p=read('payload.json'),t=JSON.parse(read('trace.json')),r=JSON.parse(read('recorded.json'));
+assert.equal(sha(p),t.responseDigest);assert.equal(sha(p),t.ack.sha256);assert.equal(p.length,t.receivedBytes);
+const x=JSON.parse(p);assert.deepEqual(x.memory.map(sha),t.memory.map(m=>m.sha256));
+assert.equal(sha(x.knowledge.trim()),t.knowledge.rawChunkSha256);
+assert.equal(sha(read('TRAFFIC-R1.md').toString().trim()),t.knowledge.sha256);
+assert.equal(sha(read('traffic-fixture.json')),t.artifact.sha256);
+assert.deepEqual(x.artifact.records,JSON.parse(read('traffic-fixture.json')));
+assert.equal(sha(read('report.mjs')),r.reportSha256);
+console.log('Recorded payload, sources, artifact and report match their observed hashes.');

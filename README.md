@@ -1,12 +1,38 @@
 # ContextCon · One Memory, Every Coding Agent
 
-Challenge 01. Can a team change coding agents without restating an engineering decision? We used a synthetic task API to test how a rule about server-sent events (SSE) moved from design through implementation and review.
+Challenge 01. ContextCon is a reproducible demonstration of shared engineering context across coding agents. Meko stores decisions and review diagnoses, indexes a reporting standard, and serves a content-addressed example artifact. In the final workflow, a fresh OpenCode agent chooses its own query and artifact reference via a scoped MCP gateway.
 
 This repository contains the corrected TypeScript API, independent HTTP checks, an English/Spanish evidence replay, and an optional local Meko example. All addresses below are **local development endpoints**, not deployed links. No accounts or model calls are needed for the replay or tests.
 
 [Open the hosted interactive demo](https://benser22.github.io/contextcon/) (recorded synthetic evidence; no live Meko connection).
 
-## 1. View the recorded results
+## Results at a glance
+
+| Evidence | Recorded outcome |
+|---|---|
+| [MET-01](docs/met-01/README.md): same prompt, with/without a decision | 0/8 vs 8/8 HTTP groups; extra cases 2/3 vs 1/3 |
+| [LEARN-01](docs/learn-01/README.md): no memory, local ADR, Meko | 7/8, 8/8, 7/8; separate targeted Meko repair 8/8 |
+| [TRAFFIC-R1](docs/traffic-r1/README.md): fixed multi-source retrieval | 8/8 report checks |
+| [NATIVE-01](docs/native-mcp/README.md): agent-chosen MCP retrieval | 2 memories, 1 indexed standard, verified 657-byte artifact, 8/8 report checks |
+| [ABLATION-R1](docs/ablation-r1/README.md): equal knowledge + distractors, without/with memories | 7/8 vs 8/8; two searches and one artifact read each |
+
+**What Meko adds:** one shared retrieval interface for decisions, review diagnoses, indexed knowledge and artifacts across independent workspaces. In NATIVE-01 the agent chose its query, selected the referenced artifact, then edited code. Observed tool calls were written and read back as Meko conversation messages. This does not establish superiority over an equally informed ADR or measure provider token savings.
+
+Quick recorded replay, no model calls, no Meko, no package installation:
+
+    node docs/web-replay/serve.mjs
+
+Open http://127.0.0.1:4186/ and select LEARN-01 or Agent-chosen MCP. The hosted version is the same static replay when deployed. For a fresh local Meko verification use the separate historical demonstration below. For new agent-chosen runs, see [NATIVE-01 instructions](docs/native-mcp/README.md). Offline checks:
+
+    node docs/bridges/smoke.mjs
+    node docs/learn-01/replay.mjs
+    node docs/traffic-r1/verify-receipt.mjs
+    node docs/traffic-r1/check-report.mjs
+    node docs/native-mcp/verify.mjs
+    node docs/native-mcp/check-report.mjs
+    node docs/ablation-r1/replay.mjs
+
+## 1. View the original MET-01 recorded results
 
 Use Node.js 22.16 or newer. From the repository root on Windows PowerShell or Linux, run:
 
@@ -41,7 +67,7 @@ In a second terminal at the same root, run the independent checks **before sendi
     node --test acceptance/check.mjs
     node acceptance/extra.mjs
 
-Expected for the corrected version: 15 local tests, 6 demo tests, 8 HTTP groups and 3 additional cases. Each extra case should print "ok":true. The simulated memory and mock HTTP MCP tests exercise contracts without calling Meko.
+Expected for the current corrected version: 16 local tests, 6 demo tests, 8 HTTP groups and 3 additional cases. Each extra case should print "ok":true. The simulated memory and mock HTTP MCP tests exercise contracts without calling Meko.
 
 Try the task endpoint from either shell:
 
@@ -91,7 +117,7 @@ This checks the submitted files and reruns HTTP tests against them. It cannot re
 
 ## 4. Optional fresh Meko verification
 
-This is a separate transport check on a new synthetic record. It cannot authenticate the historical run. The original video replayed recorded results and checked the historical record live once. Your local fingerprint should differ from the video's.
+This is a separate transport check on a new synthetic record. It cannot authenticate the historical run. An earlier recording checked the historical record live once. The updated video replays recorded evidence, not an active agent or memory lookup.
 
 Prerequisites: build the project above, use a local Docker engine with Linux containers and Docker Compose v2, and keep the official Meko port 7777 free. Stop or skip this example if another Meko instance is using that port; do not point the helper at an existing installation. Check `docker context show` and confirm your engine is local. Use a fresh environment where the Compose project contextcon-replay-v3 is unused. The optional Dockerfile pins the Ubuntu base image by digest and downloads Ubuntu packages and the vendor installer. Review it first. It requires internet, uses a persistent local volume and does not pin the vendor installer or package versions. Skip this section to avoid downloads or writes.
 
@@ -135,6 +161,18 @@ A separate exploratory experiment compared three first submissions by OpenCode /
 Meko and the local ADR delivered byte-identical lesson text. Meko did not improve the first code submission. A subsequent targeted repair retrieved a new diagnosis from Meko in a new session and reached **8/8**, with the three initial submissions unchanged. This demonstrates a review-and-repair workflow, not causal superiority over local ADR. One session per arm, manually supervised separate folders, fixed order.
 
 [LEARN-01 evidence and exact evaluation replay](docs/learn-01/README.md). From that directory run node replay.mjs with Node 22; no live model or Meko service is required to recalculate recorded scores.
+
+## 7. TRAFFIC-R1 — unified context and artifacts
+
+A fresh agent workspace used one read command which triggered real Meko MCP context_search and artifact_get. Two memories, one indexed standard, and a 657-byte artifact were verified and delivered before editing. The offline reporting implementation passed all eight functional checks on the sample and additional inputs. See [TRAFFIC-R1 evidence](docs/traffic-r1/README.md), [recorded context receipts](docs/traffic-r1/trace.json), and [bridge supervisor, scoped configuration and fresh-run instructions](docs/bridges/README.md). This is a workflow demonstration, not a measured comparison against an equivalently informed ADR workflow. A separate Node runtime regression test covers nested header pairs, without altering earlier recorded results.
+
+## 8. Agent-chosen MCP retrieval
+
+[NATIVE-01](docs/native-mcp/README.md) replaces the fixed search phrase with a scoped MCP tool interface. The agent chose its own query and retrieved the referenced artifact, then passed 8/8 existing report checks. The two observed tool calls were also stored and read back as native Meko conversation messages. These are application-authored records of actual calls, not a native reasoning trace, and do not establish comparative superiority.
+
+## 9. ABLATION-R1: testing memory in a noisier datapack
+
+Four irrelevant knowledge documents were added to each of two fresh datapacks. Both shared the same standard and artifact; only the second contained two earlier memories. The control found the standard on its second search and scored 7/8 (flat headers failed); the memory condition found it on its first and scored 8/8. Both made two searches and one artifact read. This is one paired exploratory observation consistent with a useful memory contribution; no causal or general performance claim. [Evidence and replay](docs/ablation-r1/README.md).
 
 ## License
 

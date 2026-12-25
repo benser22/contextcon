@@ -1,0 +1,25 @@
+{
+  "container": "YOUR_LOCAL_CONTAINER",
+  "pack": "YOUR_SYNTHETIC_DATAPACK_ID",
+  "author": "YOUR_RECORD_AUTHOR",
+  "id": "YOUR_RECORD_ID",
+  "paths": {
+    "rows": [
+      "results",
+      "memory"
+    ],
+    "id": [
+      "id"
+    ],
+    "pack": [
+      "metadata",
+      "meko_datapack_id"
+    ],
+    "author": [
+      "agent_id"
+    ],
+    "text": [
+      "memory"
+    ]
+  }
+}

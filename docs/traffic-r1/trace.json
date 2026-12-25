@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-25T21:19:29.869Z",
+  "agentLabel": "OpenCode lifecycle",
+  "operations": [
+    "conversation_create",
+    "context_search",
+    "artifact_get"
+  ],
+  "memory": [
+    {
+      "sha256": "0a8e90a74eaa873cc0ad98a6f4f1516ad3cc6ca4507af01873f311ab0551cea3",
+      "score": 0.5198400020599365
+    },
+    {
+      "sha256": "92178b51b482099bf15b3dca2f63e1d4d4352979a7903ca596bded0770a1abd7",
+      "score": 0.11227273941040039
+    }
+  ],
+  "knowledge": {
+    "sha256": "4345324f9d586270c5dd7fa88e0c97024c61481bf439c06e970cab9bbadc4a82",
+    "rawChunkSha256": "a2bde9e810ec0b8b8e9543e5c2c4047dd5f608fa0d2d17ba4c0a3440ca6a8443",
+    "rank": 0.000013388736263736264,
+    "matchType": "hybrid"
+  },
+  "artifact": {
+    "sha256": "b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846",
+    "bytes": 657,
+    "verified": true
+  },
+  "receivedBytes": 1906,
+  "responseDigest": "6b4fc3687dbd40b7b436b7aeb7ea29469a2637f28eef6cf66366ec8b21d806da",
+  "elapsedMs": 90,
+  "sourceCounts": {
+    "memory": 2,
+    "knowledge": 1,
+    "conversation": 0
+  },
+  "traceType": "application-observed sanitized MCP receipts, not a native trace export",
+  "ack": {
+    "sha256": "6b4fc3687dbd40b7b436b7aeb7ea29469a2637f28eef6cf66366ec8b21d806da",
+    "at": "2026-12-25T21:19:29.873Z"
+  },
+  "source": "Observed application-level MCP receipt; no raw account, datapack, conversation or artifact IDs"
+}

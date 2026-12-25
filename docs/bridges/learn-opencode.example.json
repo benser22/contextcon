@@ -1,0 +1,42 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "permission": {
+    "*": "deny",
+    "read": {
+      "*": "deny",
+      "server.mjs": "allow",
+      "context.mjs": "allow"
+    },
+    "edit": {
+      "*": "deny",
+      "server.mjs": "ask"
+    },
+    "bash": {
+      "*": "deny",
+      "node context.mjs": "ask"
+    },
+    "external_directory": "deny"
+  },
+  "agent": {
+    "build": {
+      "permission": {
+        "*": "deny",
+        "read": {
+          "*": "deny",
+          "server.mjs": "allow",
+          "context.mjs": "allow"
+        },
+        "edit": {
+          "*": "deny",
+          "server.mjs": "ask"
+        },
+        "bash": {
+          "*": "deny",
+          "node context.mjs": "ask"
+        },
+        "external_directory": "deny"
+      }
+    }
+  }
+}

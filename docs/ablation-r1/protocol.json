@@ -1,0 +1,41 @@
+{
+  "taskSha256": "a9c868f63c7cfc43681adc966af36aa31a53ba00cd41304412d0a1a5650f86a3",
+  "baselineSha256": "25d6f2a2ff5e3d8786827c9d33977c853548d39d306ea20367c3aaf031dfd0ec",
+  "evaluatorSha256": "d3e509658089fc5546d3870a32d2693056efafb36633a86755ae01bfe56469e3",
+  "artifactSha256": "b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846",
+  "knowledge": [
+    {
+      "name": "contextcon-CACHE-REPORT.md",
+      "sha256": "e9a6f2ffcdd83f5c44fa19f85cfe4db7ca3a9c5a2a58728bb1ff1a965795b150"
+    },
+    {
+      "name": "contextcon-DOCS-REPORT.md",
+      "sha256": "f803331d861d4a1f94b0e978d03a71bdfe4b4ce5983c587bbc08b815bee86447"
+    },
+    {
+      "name": "contextcon-QUEUE-REPORT.md",
+      "sha256": "206770ed28cf13d4eb7a10670600e92fe908a5999601feff3376d98e16c0f748"
+    },
+    {
+      "name": "contextcon-REPORT-ARCHIVE.md",
+      "sha256": "aa0348eeeec1d77279dc5cde3e0d62a6f135fe388233f1bb7bbe6e52a11203e5"
+    },
+    {
+      "name": "contextcon-TRAFFIC-R1.md",
+      "sha256": "3a6853bd7ba7ebb17126337ef91b0227aac84b7e485255ef9d860a7ed2264418"
+    }
+  ],
+  "memory": [
+    "92178b51b482099bf15b3dca2f63e1d4d4352979a7903ca596bded0770a1abd7",
+    "0a8e90a74eaa873cc0ad98a6f4f1516ad3cc6ca4507af01873f311ab0551cea3"
+  ],
+  "order": [
+    "A",
+    "B"
+  ],
+  "conditions": {
+    "A": "no memories",
+    "B": "two memories"
+  },
+  "limits": "one fresh manually supervised same model session per condition; equal documents and artifact; not a causal superiority test"
+}

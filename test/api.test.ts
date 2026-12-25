@@ -249,3 +249,23 @@ test('métricas usan el tipo enviado tras retirar o reemplazar cabeceras y con l
     assert.equal((await (await fetch(base + '/metrics')).json()).samples, count)
   }
 })
+
+test('SSE con pares de cabeceras anidados aceptados por Node no entra en latencia', async t => {
+  let clock = 100
+  const server = createInstrumentedServer((_req, res) => {
+    clock += 1234
+    const pairs = [['Content-Type', 'text/event-stream; charset=utf-8']]
+    res.writeHead(200, pairs as unknown as string[])
+    res.end('data: nested\n\n')
+  }, () => clock).listen(0, '127.0.0.1')
+  t.after(() => server.close())
+  await once(server, 'listening')
+  const base = baseUrl(server)
+  const response = await fetch(base + '/x')
+  await response.text()
+  assert.equal(response.headers.get('content-type'), 'text/event-stream; charset=utf-8')
+  const metrics = await (await fetch(base + '/metrics')).json()
+  assert.equal(metrics.requests, 1)
+  assert.equal(metrics.samples, 0)
+  assert.equal(metrics.p95Ms, null)
+})

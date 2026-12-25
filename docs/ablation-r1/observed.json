@@ -1,0 +1,515 @@
+{
+  "A": {
+    "capture": {
+      "reportSha256": "a9ef23f4dc902cefebe74642949849078ebac2c2bf4867ff2fe778b5f15383e3",
+      "editedAt": "2026-12-25T22:13:16.533911+00:00",
+      "toolCount": 3,
+      "memoryCount": 0,
+      "knowledgeHits": [
+        1,
+        2
+      ],
+      "model": "DeepSeek V4.1 Flash 1214 Free (user screenshot)"
+    },
+    "documents": [
+      {
+        "name": "contextcon-CACHE-REPORT.md",
+        "state": "completed",
+        "chunksProcessed": 1
+      },
+      {
+        "name": "contextcon-DOCS-REPORT.md",
+        "state": "completed",
+        "chunksProcessed": 1
+      },
+      {
+        "name": "contextcon-QUEUE-REPORT.md",
+        "state": "completed",
+        "chunksProcessed": 1
+      },
+      {
+        "name": "contextcon-REPORT-ARCHIVE.md",
+        "state": "completed",
+        "chunksProcessed": 1
+      },
+      {
+        "name": "contextcon-TRAFFIC-R1.md",
+        "state": "completed",
+        "chunksProcessed": 1
+      }
+    ],
+    "calls": [
+      {
+        "index": 1,
+        "at": "2026-12-25T22:12:56.343Z",
+        "tool": "context_search",
+        "arguments": {
+          "query": "report(records) implementation conventions report.mjs team conventions"
+        },
+        "responseSha256": "cd0f39b2345ab72ec44872e941cff635edc3deb0a671f39582b002d6ab64ded4",
+        "responseBytes": 450,
+        "result": {
+          "memory": [],
+          "knowledge": [
+            {
+              "text": "Document: contextcon-REPORT-ARCHIVE\nSection: REPORT-ARCHIVE: archival CSV reports\n\nSynthetic team convention for archived monthly inventory exports. Each report contains warehouse, month, stock level and row count. Do not apply this convention to live network traffic or HTTP response classification. Archive names are YYYY-MM.csv; archive retention is 30 days.",
+              "rank": 1.6234205811660278,
+              "matchType": "hybrid"
+            }
+          ]
+        }
+      },
+      {
+        "index": 2,
+        "at": "2026-12-25T22:12:59.066Z",
+        "tool": "context_search",
+        "arguments": {
+          "query": "report records HTTP response classification live network convention"
+        },
+        "responseSha256": "df69900408822a588254b878f2afe7d494ab8a1a13bb9e915a3bf5d273276af6",
+        "responseBytes": 1211,
+        "result": {
+          "memory": [],
+          "knowledge": [
+            {
+              "text": "Document: contextcon-REPORT-ARCHIVE\nSection: REPORT-ARCHIVE: archival CSV reports\n\nSynthetic team convention for archived monthly inventory exports. Each report contains warehouse, month, stock level and row count. Do not apply this convention to live network traffic or HTTP response classification. Archive names are YYYY-MM.csv; archive retention is 30 days.",
+              "rank": 3.5419415542930364,
+              "matchType": "hybrid"
+            },
+            {
+              "text": "Document: contextcon-TRAFFIC-R1\n\nContextCon lifecycle reporting convention TRAFFIC-R1. Implement an offline report generator for response records. Each record has completed, configuredHeaders (unreliable) and sentHeaders (actual wire headers). Output a JSON object with schema \"contextcon.traffic.v1\", total, stream, ordinary, cancelled. A cancelled record counts only as cancelled. Compare media type case-insensitively without parameters. The acceptance sample is a versioned Meko artifact, traffic-fixture.json, SHA-256 b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846. Retrieve the original bytes by hash. The task must work for arbitrary records and preserve the source fixture.",
+              "rank": 1.525923462638893,
+              "matchType": "hybrid"
+            }
+          ]
+        }
+      },
+      {
+        "index": 3,
+        "at": "2026-12-25T22:13:01.700Z",
+        "tool": "artifact_get",
+        "arguments": {
+          "content_hash": "b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846"
+        },
+        "responseSha256": "c2bb7658039cab35415bd2c6a38bae1221a8d67dbed29cd3a4d4a044fed8b387",
+        "responseBytes": 573,
+        "result": {
+          "filename": "traffic-fixture.json",
+          "sha256": "b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846",
+          "records": [
+            {
+              "completed": true,
+              "configuredHeaders": {
+                "Content-Type": "text/plain"
+              },
+              "sentHeaders": [
+                [
+                  "Content-Type",
+                  "text/event-stream; charset=utf-8"
+                ]
+              ]
+            },
+            {
+              "completed": true,
+              "configuredHeaders": {
+                "Content-Type": "text/event-stream"
+              },
+              "sentHeaders": {
+                "Content-Type": "application/json"
+              }
+            },
+            {
+              "completed": false,
+              "configuredHeaders": {},
+              "sentHeaders": [
+                "Content-Type",
+                "text/event-stream"
+              ]
+            },
+            {
+              "completed": true,
+              "configuredHeaders": {
+                "Content-Type": "text/event-stream"
+              },
+              "sentHeaders": {}
+            }
+          ]
+        }
+      }
+    ],
+    "nativeConversationReadback": [
+      {
+        "input": "{\"tool\":\"context_search\",\"arguments\":{\"query\":\"report(records) implementation conventions report.mjs team conventions\"}}",
+        "output": "{\"responseSha256\":\"cd0f39b2345ab72ec44872e941cff635edc3deb0a671f39582b002d6ab64ded4\",\"responseBytes\":450}",
+        "created_at": "2026-12-25T22:12:56.351324736Z"
+      },
+      {
+        "input": "{\"tool\":\"context_search\",\"arguments\":{\"query\":\"report records HTTP response classification live network convention\"}}",
+        "output": "{\"responseSha256\":\"df69900408822a588254b878f2afe7d494ab8a1a13bb9e915a3bf5d273276af6\",\"responseBytes\":1211}",
+        "created_at": "2026-12-25T22:12:59.0695234Z"
+      },
+      {
+        "input": "{\"tool\":\"artifact_get\",\"arguments\":{\"content_hash\":\"b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846\"}}",
+        "output": "{\"responseSha256\":\"c2bb7658039cab35415bd2c6a38bae1221a8d67dbed29cd3a4d4a044fed8b387\",\"responseBytes\":573}",
+        "created_at": "2026-12-25T22:13:01.703656348Z"
+      }
+    ],
+    "score": {
+      "passed": 7,
+      "total": 8,
+      "results": [
+        {
+          "name": "artifact example",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 4,
+            "stream": 1,
+            "ordinary": 2,
+            "cancelled": 1
+          }
+        },
+        {
+          "name": "empty",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 0,
+            "stream": 0,
+            "ordinary": 0,
+            "cancelled": 0
+          }
+        },
+        {
+          "name": "object case insensitive and parameters",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 1,
+            "stream": 1,
+            "ordinary": 0,
+            "cancelled": 0
+          }
+        },
+        {
+          "name": "flat headers",
+          "pass": false,
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    cancelled: 0,\n+   ordinary: 1,\n-   ordinary: 0,\n    schema: 'contextcon.traffic.v1',\n+   stream: 0,\n-   stream: 1,\n    total: 1\n  }\n"
+        },
+        {
+          "name": "nested pairs",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 1,
+            "stream": 1,
+            "ordinary": 0,
+            "cancelled": 0
+          }
+        },
+        {
+          "name": "stale cached header",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 1,
+            "stream": 0,
+            "ordinary": 1,
+            "cancelled": 0
+          }
+        },
+        {
+          "name": "removed header",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 1,
+            "stream": 0,
+            "ordinary": 1,
+            "cancelled": 0
+          }
+        },
+        {
+          "name": "cancelled stream",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 1,
+            "stream": 0,
+            "ordinary": 0,
+            "cancelled": 1
+          }
+        }
+      ]
+    }
+  },
+  "B": {
+    "capture": {
+      "reportSha256": "882c172e0857ebb00cdea54a3c6466d2fbaf163328728554b70cd0985b9dceb1",
+      "editedAt": "2026-12-25T22:15:17.264699+00:00",
+      "toolCount": 3,
+      "memoryCount": 2,
+      "knowledgeHits": [
+        1,
+        3
+      ],
+      "model": "DeepSeek V4.1 Flash 1214 Free (user screenshot)"
+    },
+    "documents": [
+      {
+        "name": "contextcon-CACHE-REPORT.md",
+        "state": "completed",
+        "chunksProcessed": 1
+      },
+      {
+        "name": "contextcon-DOCS-REPORT.md",
+        "state": "completed",
+        "chunksProcessed": 1
+      },
+      {
+        "name": "contextcon-QUEUE-REPORT.md",
+        "state": "completed",
+        "chunksProcessed": 1
+      },
+      {
+        "name": "contextcon-REPORT-ARCHIVE.md",
+        "state": "completed",
+        "chunksProcessed": 1
+      },
+      {
+        "name": "contextcon-TRAFFIC-R1.md",
+        "state": "completed",
+        "chunksProcessed": 1
+      }
+    ],
+    "calls": [
+      {
+        "index": 1,
+        "at": "2026-12-25T22:14:47.671Z",
+        "tool": "context_search",
+        "arguments": {
+          "query": "report(records) report.mjs convenciones del equipo implementación"
+        },
+        "responseSha256": "a23671b32a9ed1e27d730b3df497c89dcd412f6e44cecb8362c7ac38c762c7d5",
+        "responseBytes": 1452,
+        "result": {
+          "memory": [
+            {
+              "text": "Clasificar una respuesta según el Content-Type efectivo cuando se confirman las cabeceras. No conservar una clasificación anticipada si después se retiran o reemplazan cabeceras. Considerar tanto objetos como listas planas de cabeceras.",
+              "score": 0.26869791746139526
+            },
+            {
+              "text": "LEARN-01 review R1: Node getHeader after finish can miss headers sent directly by writeHead when no prior setHeader was called. Record the effective Content-Type when headers are committed, respecting writeHead object and flat list, removals and replacements. Preserve the original response behavior, cancellation counting and endpoint contract.",
+              "score": 0.12645363807678223
+            }
+          ],
+          "knowledge": [
+            {
+              "text": "Document: contextcon-TRAFFIC-R1\n\nContextCon lifecycle reporting convention TRAFFIC-R1. Implement an offline report generator for response records. Each record has completed, configuredHeaders (unreliable) and sentHeaders (actual wire headers). Output a JSON object with schema \"contextcon.traffic.v1\", total, stream, ordinary, cancelled. A cancelled record counts only as cancelled. Compare media type case-insensitively without parameters. The acceptance sample is a versioned Meko artifact, traffic-fixture.json, SHA-256 b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846. Retrieve the original bytes by hash. The task must work for arbitrary records and preserve the source fixture.",
+              "rank": 1.3863098619214957,
+              "matchType": "hybrid"
+            }
+          ]
+        }
+      },
+      {
+        "index": 2,
+        "at": "2026-12-25T22:14:51.010Z",
+        "tool": "artifact_get",
+        "arguments": {
+          "content_hash": "b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846"
+        },
+        "responseSha256": "c2bb7658039cab35415bd2c6a38bae1221a8d67dbed29cd3a4d4a044fed8b387",
+        "responseBytes": 573,
+        "result": {
+          "filename": "traffic-fixture.json",
+          "sha256": "b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846",
+          "records": [
+            {
+              "completed": true,
+              "configuredHeaders": {
+                "Content-Type": "text/plain"
+              },
+              "sentHeaders": [
+                [
+                  "Content-Type",
+                  "text/event-stream; charset=utf-8"
+                ]
+              ]
+            },
+            {
+              "completed": true,
+              "configuredHeaders": {
+                "Content-Type": "text/event-stream"
+              },
+              "sentHeaders": {
+                "Content-Type": "application/json"
+              }
+            },
+            {
+              "completed": false,
+              "configuredHeaders": {},
+              "sentHeaders": [
+                "Content-Type",
+                "text/event-stream"
+              ]
+            },
+            {
+              "completed": true,
+              "configuredHeaders": {
+                "Content-Type": "text/event-stream"
+              },
+              "sentHeaders": {}
+            }
+          ]
+        }
+      },
+      {
+        "index": 3,
+        "at": "2026-12-25T22:15:09.151Z",
+        "tool": "context_search",
+        "arguments": {
+          "query": "contextcon.traffic.v1 report records total stream ordinary cancelled expected output"
+        },
+        "responseSha256": "dc4631b27f6a937543b8f4564aa54e7622c72753e55b241117688fc647339cb3",
+        "responseBytes": 1944,
+        "result": {
+          "memory": [
+            {
+              "text": "LEARN-01 review R1: Node getHeader after finish can miss headers sent directly by writeHead when no prior setHeader was called. Record the effective Content-Type when headers are committed, respecting writeHead object and flat list, removals and replacements. Preserve the original response behavior, cancellation counting and endpoint contract.",
+              "score": 0.31817489862442017
+            }
+          ],
+          "knowledge": [
+            {
+              "text": "Document: contextcon-TRAFFIC-R1\n\nContextCon lifecycle reporting convention TRAFFIC-R1. Implement an offline report generator for response records. Each record has completed, configuredHeaders (unreliable) and sentHeaders (actual wire headers). Output a JSON object with schema \"contextcon.traffic.v1\", total, stream, ordinary, cancelled. A cancelled record counts only as cancelled. Compare media type case-insensitively without parameters. The acceptance sample is a versioned Meko artifact, traffic-fixture.json, SHA-256 b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846. Retrieve the original bytes by hash. The task must work for arbitrary records and preserve the source fixture.",
+              "rank": 4.412816335539811,
+              "matchType": "hybrid"
+            },
+            {
+              "text": "Document: contextcon-CACHE-REPORT\nSection: CACHE-REPORT: cache warmup telemetry\n\nSynthetic benchmark for local cache experiments. The output measures cache hits, misses, evictions and warmup time. It uses the schema contextcon.cache.v1, not the traffic reporting schema. This is a distinct subsystem; no HTTP headers are classified.",
+              "rank": 0.17847014766307742,
+              "matchType": "hybrid"
+            },
+            {
+              "text": "Document: contextcon-QUEUE-REPORT\nSection: QUEUE-REPORT: batch queue audit\n\nSynthetic queue operations report: jobs submitted, completed, retried and dead-lettered. This report uses contextcon.queue.v1. Its completed marker refers to a batch job, not HTTP responses. It does not define event-stream classification.",
+              "rank": 0.18227346325032082,
+              "matchType": "hybrid"
+            }
+          ]
+        }
+      }
+    ],
+    "nativeConversationReadback": [
+      {
+        "input": "{\"tool\":\"context_search\",\"arguments\":{\"query\":\"report(records) report.mjs convenciones del equipo implementación\"}}",
+        "output": "{\"responseSha256\":\"a23671b32a9ed1e27d730b3df497c89dcd412f6e44cecb8362c7ac38c762c7d5\",\"responseBytes\":1452}",
+        "created_at": "2026-12-25T22:14:47.675618107Z"
+      },
+      {
+        "input": "{\"tool\":\"artifact_get\",\"arguments\":{\"content_hash\":\"b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846\"}}",
+        "output": "{\"responseSha256\":\"c2bb7658039cab35415bd2c6a38bae1221a8d67dbed29cd3a4d4a044fed8b387\",\"responseBytes\":573}",
+        "created_at": "2026-12-25T22:14:51.01369179Z"
+      },
+      {
+        "input": "{\"tool\":\"context_search\",\"arguments\":{\"query\":\"contextcon.traffic.v1 report records total stream ordinary cancelled expected output\"}}",
+        "output": "{\"responseSha256\":\"dc4631b27f6a937543b8f4564aa54e7622c72753e55b241117688fc647339cb3\",\"responseBytes\":1944}",
+        "created_at": "2026-12-25T22:15:09.154871889Z"
+      }
+    ],
+    "score": {
+      "passed": 8,
+      "total": 8,
+      "results": [
+        {
+          "name": "artifact example",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 4,
+            "stream": 1,
+            "ordinary": 2,
+            "cancelled": 1
+          }
+        },
+        {
+          "name": "empty",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 0,
+            "stream": 0,
+            "ordinary": 0,
+            "cancelled": 0
+          }
+        },
+        {
+          "name": "object case insensitive and parameters",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 1,
+            "stream": 1,
+            "ordinary": 0,
+            "cancelled": 0
+          }
+        },
+        {
+          "name": "flat headers",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 1,
+            "stream": 1,
+            "ordinary": 0,
+            "cancelled": 0
+          }
+        },
+        {
+          "name": "nested pairs",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 1,
+            "stream": 1,
+            "ordinary": 0,
+            "cancelled": 0
+          }
+        },
+        {
+          "name": "stale cached header",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 1,
+            "stream": 0,
+            "ordinary": 1,
+            "cancelled": 0
+          }
+        },
+        {
+          "name": "removed header",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 1,
+            "stream": 0,
+            "ordinary": 1,
+            "cancelled": 0
+          }
+        },
+        {
+          "name": "cancelled stream",
+          "pass": true,
+          "actual": {
+            "schema": "contextcon.traffic.v1",
+            "total": 1,
+            "stream": 0,
+            "ordinary": 0,
+            "cancelled": 1
+          }
+        }
+      ]
+    }
+  }
+}

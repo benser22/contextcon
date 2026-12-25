@@ -1,0 +1,101 @@
+{
+  "model": "OpenCode Desktop / DeepSeek V4.1 Flash 1214 Free; user supervised",
+  "calls": [
+    {
+      "index": 1,
+      "at": "2026-12-25T21:40:06.145Z",
+      "tool": "context_search",
+      "arguments": {
+        "query": "report(records) report.mjs convenciones del equipo implementación"
+      },
+      "responseSha256": "d6f92613854219cf8a47f392b6a6d57b53d3174bc6ca79e85af39fc120eee69c",
+      "responseBytes": 1457,
+      "result": {
+        "memory": [
+          {
+            "text": "Clasificar una respuesta según el Content-Type efectivo cuando se confirman las cabeceras. No conservar una clasificación anticipada si después se retiran o reemplazan cabeceras. Considerar tanto objetos como listas planas de cabeceras.",
+            "score": 0.26869791746139526
+          },
+          {
+            "text": "LEARN-01 review R1: Node getHeader after finish can miss headers sent directly by writeHead when no prior setHeader was called. Record the effective Content-Type when headers are committed, respecting writeHead object and flat list, removals and replacements. Preserve the original response behavior, cancellation counting and endpoint contract.",
+            "score": 0.12645363807678223
+          }
+        ],
+        "knowledge": [
+          {
+            "text": "Document: contextcon-TRAFFIC-R1\n\nContextCon lifecycle reporting convention TRAFFIC-R1. Implement an offline report generator for response records. Each record has completed, configuredHeaders (unreliable) and sentHeaders (actual wire headers). Output a JSON object with schema \"contextcon.traffic.v1\", total, stream, ordinary, cancelled. A cancelled record counts only as cancelled. Compare media type case-insensitively without parameters. The acceptance sample is a versioned Meko artifact, traffic-fixture.json, SHA-256 b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846. Retrieve the original bytes by hash. The task must work for arbitrary records and preserve the source fixture.",
+            "rank": 3.067307692307692e-06,
+            "matchType": "hybrid"
+          }
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "at": "2026-12-25T21:40:11.056Z",
+      "tool": "artifact_get",
+      "arguments": {
+        "content_hash": "b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846"
+      },
+      "responseSha256": "c2bb7658039cab35415bd2c6a38bae1221a8d67dbed29cd3a4d4a044fed8b387",
+      "responseBytes": 573,
+      "result": {
+        "filename": "traffic-fixture.json",
+        "sha256": "b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846",
+        "records": [
+          {
+            "completed": true,
+            "configuredHeaders": {
+              "Content-Type": "text/plain"
+            },
+            "sentHeaders": [
+              [
+                "Content-Type",
+                "text/event-stream; charset=utf-8"
+              ]
+            ]
+          },
+          {
+            "completed": true,
+            "configuredHeaders": {
+              "Content-Type": "text/event-stream"
+            },
+            "sentHeaders": {
+              "Content-Type": "application/json"
+            }
+          },
+          {
+            "completed": false,
+            "configuredHeaders": {},
+            "sentHeaders": [
+              "Content-Type",
+              "text/event-stream"
+            ]
+          },
+          {
+            "completed": true,
+            "configuredHeaders": {
+              "Content-Type": "text/event-stream"
+            },
+            "sentHeaders": {}
+          }
+        ]
+      }
+    }
+  ],
+  "nativeConversationReadback": [
+    {
+      "input": "{\"tool\":\"context_search\",\"arguments\":{\"query\":\"report(records) report.mjs convenciones del equipo implementación\"}}",
+      "output": "{\"responseSha256\":\"d6f92613854219cf8a47f392b6a6d57b53d3174bc6ca79e85af39fc120eee69c\",\"responseBytes\":1457}",
+      "created_at": "2026-12-25T21:40:06.149267006Z"
+    },
+    {
+      "input": "{\"tool\":\"artifact_get\",\"arguments\":{\"content_hash\":\"b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846\"}}",
+      "output": "{\"responseSha256\":\"c2bb7658039cab35415bd2c6a38bae1221a8d67dbed29cd3a4d4a044fed8b387\",\"responseBytes\":573}",
+      "created_at": "2026-12-25T21:40:11.059125212Z"
+    }
+  ],
+  "reportSha256": "2b2a5e576450773a5255193720150078eca108f0de883b0777ca04428507c5ae",
+  "reportEditedAt": "2026-12-25T21:40:43.115283+00:00",
+  "nativeTraceType": "Application-authored observed MCP call messages stored and read back from Meko conversation; not provider reasoning or a native trace export"
+}

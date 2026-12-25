@@ -1,0 +1,38 @@
+[
+  {
+    "completed": true,
+    "configuredHeaders": {
+      "Content-Type": "text/plain"
+    },
+    "sentHeaders": [
+      [
+        "Content-Type",
+        "text/event-stream; charset=utf-8"
+      ]
+    ]
+  },
+  {
+    "completed": true,
+    "configuredHeaders": {
+      "Content-Type": "text/event-stream"
+    },
+    "sentHeaders": {
+      "Content-Type": "application/json"
+    }
+  },
+  {
+    "completed": false,
+    "configuredHeaders": {},
+    "sentHeaders": [
+      "Content-Type",
+      "text/event-stream"
+    ]
+  },
+  {
+    "completed": true,
+    "configuredHeaders": {
+      "Content-Type": "text/event-stream"
+    },
+    "sentHeaders": {}
+  }
+]
