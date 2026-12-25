@@ -23,7 +23,7 @@ export class MekoMemory implements DecisionMemory<Payload, Payload> {
     const url = new URL(required('MEKO_URL'))
     if (url.username || url.password || url.search || url.hash ||
       !(url.href === 'https://mcp.mekodata.ai/mcp' ||
-        (url.protocol === 'http:' && url.hostname === '127.0.0.1')))
+        (url.protocol === 'http:' && url.hostname === '127.0.0.1' && url.pathname === '/mcp')))
       throw new Error('MEKO_URL')
     const datapack_id = required('MEKO_DATAPACK_ID')
     const agent_id = required('MEKO_AGENT_ID')

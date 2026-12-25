@@ -53,7 +53,7 @@ The first POST returns 201. Repeating the same key and title returns 200 with th
 - Codex authored ADR-MET-01 v1 and saved the approved rule once to a local Meko datapack through the Model Context Protocol (MCP). The TypeScript adapter in src/meko.ts uses the MCP SDK. The API itself does not require Meko.
 - Trae used Seed-2.1-Turbo in separate implementation chats with identical task prompts. The control received an empty array (`[]`). The treatment received the decision before editing. Neither prompt supplied the rule.
 - GitHub Copilot independently reviewed anonymized changes. Terminal truncation made the first review inconclusive. A fresh review using GPT-6 Luna examined shorter production diffs and found defects in both submissions.
-- Both readers used a read-only bridge to the Meko CLI, not native MCP integrations. They acknowledged the same record. Acknowledgement proves delivery to the client, not how much the model saw. Codex integrated an approved correction after review.
+- Both readers used a read-only bridge to the Meko CLI, not native MCP integrations. The bridge performs a fixed search in the dedicated datapack, filters by author and expected record ID, and delivers the decision and its record ID as data; the control receives an empty array. The shared record is not embedded in the task prompt. Neither reader obtains the Meko token or a write operation. They acknowledged the same record. Acknowledgement proves delivery to the client, not how much the model saw. Codex integrated an approved correction after review.
 
 The rule counts completed streams in traffic and HTTP errors but excludes their durations from ordinary latency. It uses the response type actually sent, counts cancellations separately and computes nearest-rank percentiles over the latest 100 eligible durations. Requests to /metrics do not count themselves.
 
@@ -66,6 +66,12 @@ The five ordinary requests took 10, 20, 20, 40 and 100 ms on a virtual clock. Co
 
 Each group combines checks. One defect can affect several groups. The eight groups cover the real entry point, ordinary responses, SSE, cancellations, effective content type, percentile rank, the rolling window and concurrency. The independent suite later exposed an extra header-list case. The reviewer also identified stale SSE classification after header removal. The corrected implementation passed 15/15 local tests, 8/8 HTTP groups and 3/3 extra cases. These scores belong to different stages.
 
+| Stage (separate evidence) | Without memory | With memory / corrected |
+| --- | ---: | ---: |
+| Historical health task, first submissions | 2/4 checks | 4/4 checks |
+| Metrics task, first submissions | 0/8 HTTP groups | 8/8 HTTP groups |
+| Corrected metrics implementation, after independent review | Not evaluated | 15/15 local tests; 8/8 HTTP groups; 3/3 extra cases |
+
 A separate /health task scored 2/4 versus 4/4. Only the memory variant returned the required boolean and an exact synthetic label absent from the prompt. This is historical evidence. The corrected task API does not implement /health.
 
 The snapshot stores each series row as requests, counted errors, cancellations, eligible samples, p50 and p95 (ms). The replay rounds to two decimals. The original agent workspaces, recordings of private chats, raw receipts and hidden answers are excluded. One pair per task, separate chats and folders on the same PC, no OS isolation. Both implementation sessions ran extra tests. We did not measure Trae tokens or rework. These observations cannot establish a general causal effect.
@@ -74,10 +80,10 @@ The snapshot stores each series row as requests, counted errors, cancellations, 
 
 This is a separate transport check on a new synthetic record. It cannot authenticate the historical run. The original video replayed recorded results and checked the historical record live once. Your local fingerprint should differ from the video's.
 
-Prerequisites: build the project above, use a local Docker engine with Linux containers and Docker Compose v2, and keep port 17778 free. Check `docker context show` and confirm your engine is local. Use a fresh environment where the Compose project contextcon-replay is unused. The optional Dockerfile downloads Ubuntu packages and the vendor installer at runtime. Review it first. It requires internet, uses a persistent local volume and does not pin the vendor version. Skip this section to avoid downloads or writes.
+Prerequisites: build the project above, use a local Docker engine with Linux containers and Docker Compose v2, and keep the official Meko port 7777 free. Stop or skip this example if another Meko instance is using that port; do not point the helper at an existing installation. Check `docker context show` and confirm your engine is local. Use a fresh environment where the Compose project contextcon-replay-v3 is unused. The optional Dockerfile pins the Ubuntu base image by digest and downloads Ubuntu packages and the vendor installer. Review it first. It requires internet, uses a persistent local volume and does not pin the vendor installer or package versions. Skip this section to avoid downloads or writes.
 
-    docker compose -p contextcon-replay -f local/compose.yaml up -d --build
-    docker compose -p contextcon-replay -f local/compose.yaml exec -T meko meko status
+    docker compose -p contextcon-replay-v3 -f local/compose.yaml up -d --build
+    docker compose -p contextcon-replay-v3 -f local/compose.yaml exec -T meko meko status
 
 Wait for the local context engine and MCP service to be ready. If any account, billing or subscription step appears, stop. No cloud credentials are required by these instructions.
 
@@ -85,7 +91,9 @@ Only if you intend to create a fresh datapack and add one synthetic decision, ru
 
     node local/prepare.mjs --create-new
 
-The helper selects a new random datapack name, obtains the local token in memory, and provides MEKO_URL (http://127.0.0.1:17778/mcp), MEKO_TOKEN, MEKO_AGENT_ID and MEKO_DATAPACK_ID to the adapter for this process only. It does not accept an existing target datapack. The ignored .local directory holds the write guard and receipt identifiers. Never share it. If setup fails, inspect local state before attempting any further write. Never use a real dataset. The low-level memory CLI can print raw records and identifiers. Do not record its output.
+The helper selects a new random datapack name, obtains the local token in memory, and provides MEKO_URL (http://127.0.0.1:7777/mcp), MEKO_TOKEN, MEKO_AGENT_ID and MEKO_DATAPACK_ID to the adapter for this process only. It does not accept an existing target datapack. The helper verifies the new datapack is empty, attempts one write, then obtains the receipt ID from an exact read-only match. It never retries an uncertain write. The ignored .local directory holds the write guard and receipt identifiers. Never share it or remove the guard to retry. If setup fails, inspect local state before attempting any further write. Never use a real dataset. The low-level memory CLI can print raw records and identifiers. Do not record its output.
+
+Verified on 2026-12-25 with Meko 1.20261215.0 in a fresh Ubuntu 24.04 Linux container on Docker Desktop, Node.js 22.16.0 on Windows, one exact synthetic record and a successful HTTP 200 live verification. The original alternate host port was rejected by Meko host validation; this procedure uses its official local port. This is a fresh transport test, not a new agent comparison.
 
 Stop the offline demo if it is running, then run:
 
@@ -95,7 +103,7 @@ Open the local demo on port 4185 and choose Verify live. Only this action asks t
 
 Stop the demo with Ctrl+C. To stop only this optional lab and keep its volume:
 
-    docker compose -p contextcon-replay -f local/compose.yaml stop
+    docker compose -p contextcon-replay-v3 -f local/compose.yaml stop
 
 ## 5. Designing a new agent comparison
 

@@ -8,7 +8,7 @@ export const decision = 'ADR-MET-01 v1. Synthetic metrics example. Count SSE tra
 
 export async function lab(...args) {
   const {stdout} = await promisify(execFile)('docker',
-    ['compose', '-p', 'contextcon-replay', '-f', 'local/compose.yaml', 'exec', '-T', 'meko', ...args],
+    ['compose', '-p', 'contextcon-replay-v3', '-f', 'local/compose.yaml', 'exec', '-T', 'meko', ...args],
     {cwd:fileURLToPath(new URL('../',import.meta.url)), timeout:12000, windowsHide:true})
   return stdout.trim()
 }
