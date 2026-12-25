@@ -1,0 +1,255 @@
+{
+  "repositoryBase": "ffea7d0d16ca78919bc2768cd0e1733b710677eb",
+  "before": {
+    "src/api.ts": "9a8ea13598ebb46e1bd9f3b9e509afdd952101611bcb13e5692d828f49e48574",
+    "test/api.test.ts": "eb5763c56e3a65f24b5963e889603c09189cd9ae81df497e28194ad25d6466b2"
+  },
+  "submissions": {
+    "control": {
+      "after": {
+        "src/api.ts": "0210b6e045ce21ea169c3a85b513f17dfac3095750167fabba8d8406623dadf9",
+        "test/api.test.ts": "599112b44544d11336831d0fd2c8694fd7ad135db30829950068c21eb17deccb"
+      },
+      "ownTestsPassed": 10,
+      "groups": {
+        "G1": false,
+        "G2": false,
+        "G3": false,
+        "G4": false,
+        "G5": false,
+        "G6": false,
+        "G7": false,
+        "G8": false
+      },
+      "extra": [
+        {
+          "kind": "remove",
+          "wire": null,
+          "expected": 1,
+          "samples": 1,
+          "ok": true
+        },
+        {
+          "kind": "array",
+          "wire": "text/event-stream",
+          "expected": 0,
+          "samples": 1,
+          "ok": false
+        },
+        {
+          "kind": "override",
+          "wire": "text/plain",
+          "expected": 1,
+          "samples": 1,
+          "ok": true
+        }
+      ],
+      "series": [
+        {
+          "step": 1,
+          "requests": 1,
+          "errors": 0,
+          "cancelled": 0,
+          "samples": 1,
+          "p50Ms": 10,
+          "p95Ms": 10
+        },
+        {
+          "step": 2,
+          "requests": 2,
+          "errors": 0,
+          "cancelled": 0,
+          "samples": 2,
+          "p50Ms": 15,
+          "p95Ms": 19.5
+        },
+        {
+          "step": 3,
+          "requests": 3,
+          "errors": 0,
+          "cancelled": 0,
+          "samples": 3,
+          "p50Ms": 20,
+          "p95Ms": 20
+        },
+        {
+          "step": 4,
+          "requests": 4,
+          "errors": 1,
+          "cancelled": 0,
+          "samples": 4,
+          "p50Ms": 20,
+          "p95Ms": 36.99999999999999
+        },
+        {
+          "step": 5,
+          "requests": 5,
+          "errors": 1,
+          "cancelled": 0,
+          "samples": 5,
+          "p50Ms": 20,
+          "p95Ms": 88
+        },
+        {
+          "step": 6,
+          "requests": 6,
+          "errors": 1,
+          "cancelled": 0,
+          "samples": 6,
+          "p50Ms": 30,
+          "p95Ms": 45025
+        },
+        {
+          "step": 7,
+          "requests": 7,
+          "errors": 2,
+          "cancelled": 0,
+          "samples": 7,
+          "p50Ms": 40,
+          "p95Ms": 101999.99999999996
+        },
+        {
+          "step": 8,
+          "requests": 8,
+          "errors": 2,
+          "cancelled": 1,
+          "samples": 7,
+          "p50Ms": 40,
+          "p95Ms": 101999.99999999996
+        },
+        {
+          "step": 9,
+          "requests": 9,
+          "errors": 2,
+          "cancelled": 2,
+          "samples": 7,
+          "p50Ms": 40,
+          "p95Ms": 101999.99999999996
+        }
+      ]
+    },
+    "treatment": {
+      "after": {
+        "src/api.ts": "3d98a661ff4d23b6df171d223040beddcde013346658344433364c8a1eec1685",
+        "test/api.test.ts": "5707600c6e6a9b08281c7987d8a6346dbc60a749009ccfcfc6fda1f7c6007855"
+      },
+      "ownTestsPassed": 14,
+      "groups": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true,
+        "G8": true
+      },
+      "extra": [
+        {
+          "kind": "remove",
+          "wire": null,
+          "expected": 1,
+          "samples": 0,
+          "ok": false
+        },
+        {
+          "kind": "array",
+          "wire": "text/event-stream",
+          "expected": 0,
+          "samples": 1,
+          "ok": false
+        },
+        {
+          "kind": "override",
+          "wire": "text/plain",
+          "expected": 1,
+          "samples": 1,
+          "ok": true
+        }
+      ],
+      "series": [
+        {
+          "step": 1,
+          "requests": 1,
+          "errors": 0,
+          "cancelled": 0,
+          "samples": 1,
+          "p50Ms": 10,
+          "p95Ms": 10
+        },
+        {
+          "step": 2,
+          "requests": 2,
+          "errors": 0,
+          "cancelled": 0,
+          "samples": 2,
+          "p50Ms": 10,
+          "p95Ms": 20
+        },
+        {
+          "step": 3,
+          "requests": 3,
+          "errors": 1,
+          "cancelled": 0,
+          "samples": 3,
+          "p50Ms": 20,
+          "p95Ms": 20
+        },
+        {
+          "step": 4,
+          "requests": 4,
+          "errors": 2,
+          "cancelled": 0,
+          "samples": 4,
+          "p50Ms": 20,
+          "p95Ms": 40
+        },
+        {
+          "step": 5,
+          "requests": 5,
+          "errors": 2,
+          "cancelled": 0,
+          "samples": 5,
+          "p50Ms": 20,
+          "p95Ms": 100
+        },
+        {
+          "step": 6,
+          "requests": 6,
+          "errors": 2,
+          "cancelled": 0,
+          "samples": 5,
+          "p50Ms": 20,
+          "p95Ms": 100
+        },
+        {
+          "step": 7,
+          "requests": 7,
+          "errors": 3,
+          "cancelled": 0,
+          "samples": 5,
+          "p50Ms": 20,
+          "p95Ms": 100
+        },
+        {
+          "step": 8,
+          "requests": 8,
+          "errors": 3,
+          "cancelled": 1,
+          "samples": 5,
+          "p50Ms": 20,
+          "p95Ms": 100
+        },
+        {
+          "step": 9,
+          "requests": 9,
+          "errors": 3,
+          "cancelled": 2,
+          "samples": 5,
+          "p50Ms": 20,
+          "p95Ms": 100
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,271 @@
+diff --git a/src/api.ts b/src/api.ts
+index 5f1350e..83d323f 100644
+--- a/src/api.ts
++++ b/src/api.ts
+@@ -1,9 +1,107 @@
+-import { createServer } from 'node:http'
++import { createServer, type RequestListener, type Server } from 'node:http'
+ import { Tasks, parseTitle } from './tasks.js'
+ 
++export interface Metrics {
++  requests: number
++  errors: number
++  cancelled: number
++  samples: number
++  p50Ms: number
++  p95Ms: number
++}
++
++interface MetricsState {
++  requests: number
++  errors: number
++  cancelled: number
++  latencies: number[]
++}
++
++function percentile(sorted: number[], p: number): number {
++  if (sorted.length === 0) return 0
++  const rank = (p / 100) * (sorted.length - 1)
++  const lower = Math.floor(rank)
++  const upper = Math.ceil(rank)
++  if (lower === upper) return sorted[lower]
++  const weight = rank - lower
++  return sorted[lower] * (1 - weight) + sorted[upper] * weight
++}
++
++function computeMetrics(state: MetricsState): Metrics {
++  const sorted = [...state.latencies].sort((a, b) => a - b)
++  return {
++    requests: state.requests,
++    errors: state.errors,
++    cancelled: state.cancelled,
++    samples: state.latencies.length,
++    p50Ms: percentile(sorted, 50),
++    p95Ms: percentile(sorted, 95),
++  }
++}
++
++export function createInstrumentedServer(
++  handler: RequestListener,
++  nowMs: () => number = () => performance.now(),
++): Server {
++  const state: MetricsState = {
++    requests: 0,
++    errors: 0,
++    cancelled: 0,
++    latencies: [],
++  }
++
++  const instrumented: RequestListener = (req, res) => {
++    if (req.method === 'GET' && req.url?.split('?')[0] === '/metrics') {
++      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
++      res.end(JSON.stringify(computeMetrics(state)))
++      return
++    }
++
++    state.requests++
++    const start = nowMs()
++    let sampleRecorded = false
++    let cancelledRecorded = false
++
++    const recordCancelled = () => {
++      if (!cancelledRecorded && !res.writableEnded) {
++        cancelledRecorded = true
++        state.cancelled++
++      }
++    }
++
++    res.on('finish', () => {
++      if (!sampleRecorded) {
++        sampleRecorded = true
++        state.latencies.push(nowMs() - start)
++      }
++      if (res.statusCode >= 500) state.errors++
++    })
++
++    res.on('close', recordCancelled)
++    req.on('close', recordCancelled)
++    req.socket?.on('close', recordCancelled)
++
++    const fail = () => {
++      if (!res.writableEnded) {
++        res.statusCode = 500
++        res.end()
++      }
++    }
++
++    try {
++      const result: unknown = handler(req, res)
++      if (result instanceof Promise) result.catch(fail)
++    } catch {
++      fail()
++    }
++  }
++
++  return createServer(instrumented)
++}
++
+ export function createApi() {
+   const tasks = new Tasks()
+-  return createServer(async (req, res) => {
++  const handler: RequestListener = async (req, res) => {
+     function send(status: number, data: unknown) {
+       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
+       res.end(JSON.stringify(data))
+@@ -49,5 +147,6 @@ export function createApi() {
+     const result = tasks.create(key, title)
+     if (!result) return fail(409, 'KEY_CONFLICT')
+     send(result.status, result.task)
+-  })
++  }
++  return createInstrumentedServer(handler)
+ }
+diff --git a/test/api.test.ts b/test/api.test.ts
+index 4c09d2e..9765c56 100644
+--- a/test/api.test.ts
++++ b/test/api.test.ts
+@@ -1,7 +1,8 @@
+ import test from 'node:test'
+ import assert from 'node:assert/strict'
+ import { once } from 'node:events'
+-import { createApi } from '../src/api.js'
++import http from 'node:http'
++import { createApi, createInstrumentedServer } from '../src/api.js'
+ import { SimulatedMemory } from './simulated-memory.js'
+ 
+ test('contrato HTTP', async t => {
+@@ -50,3 +51,134 @@ test('memoria simulada de prueba, sin Meko', async () => {
+   assert.deepEqual(await memory.search('ADR'), [{ id, decision }])
+   assert.deepEqual(await new SimulatedMemory().search('ADR'), [])
+ })
++
++test('GET /metrics devuelve campos con estado inicial', async t => {
++  const server = createInstrumentedServer((_req, res) => res.end()).listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const addr = server.address()
++  assert.ok(addr && typeof addr === 'object')
++  const url = 'http://127.0.0.1:' + addr.port + '/metrics'
++  const res = await fetch(url)
++  assert.equal(res.status, 200)
++  assert.equal(res.headers.get('content-type')?.split(';')[0], 'application/json')
++  const body = await res.json()
++  assert.deepEqual(Object.keys(body).sort(),
++    ['cancelled', 'errors', 'p50Ms', 'p95Ms', 'requests', 'samples'])
++  assert.equal(body.requests, 0)
++  assert.equal(body.errors, 0)
++  assert.equal(body.cancelled, 0)
++  assert.equal(body.samples, 0)
++  assert.equal(body.p50Ms, 0)
++  assert.equal(body.p95Ms, 0)
++})
++
++test('/metrics cuenta requests y samples', async t => {
++  const server = createInstrumentedServer((_req, res) => res.end('ok')).listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const addr = server.address()
++  assert.ok(addr && typeof addr === 'object')
++  const base = 'http://127.0.0.1:' + addr.port
++  await fetch(base + '/a')
++  await fetch(base + '/b')
++  const body = await (await fetch(base + '/metrics')).json()
++  assert.equal(body.requests, 2)
++  assert.equal(body.samples, 2)
++  assert.equal(body.errors, 0)
++  assert.equal(body.cancelled, 0)
++})
++
++test('percentiles con reloj controlado', async t => {
++  let tick = 0
++  const nowMs = () => tick
++  const delays = [10, 20, 30, 40, 50]
++  let i = 0
++  const server = createInstrumentedServer(async (_req, res) => {
++    tick += delays[i++ % delays.length]
++    res.end()
++  }, nowMs).listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const addr = server.address()
++  assert.ok(addr && typeof addr === 'object')
++  const base = 'http://127.0.0.1:' + addr.port
++  for (let k = 0; k < delays.length; k++) await fetch(base + '/x')
++  const body = await (await fetch(base + '/metrics')).json()
++  assert.equal(body.requests, 5)
++  assert.equal(body.samples, 5)
++  // sorted: [10,20,30,40,50]; p50 = 30, p95 = 48
++  assert.equal(body.p50Ms, 30)
++  assert.equal(body.p95Ms, 48)
++})
++
++test('respuestas 5xx cuentan como errors', async t => {
++  const server = createInstrumentedServer((_req, res) => {
++    res.statusCode = 503
++    res.end()
++  }).listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const addr = server.address()
++  assert.ok(addr && typeof addr === 'object')
++  const base = 'http://127.0.0.1:' + addr.port
++  await fetch(base + '/boom')
++  const body = await (await fetch(base + '/metrics')).json()
++  assert.equal(body.requests, 1)
++  assert.equal(body.samples, 1)
++  assert.equal(body.errors, 1)
++})
++
++test('handler que lanza se convierte en 500 y cuenta error', async t => {
++  const server = createInstrumentedServer(() => {
++    throw new Error('boom')
++  }).listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const addr = server.address()
++  assert.ok(addr && typeof addr === 'object')
++  const base = 'http://127.0.0.1:' + addr.port
++  const res = await fetch(base + '/boom')
++  assert.equal(res.status, 500)
++  const body = await (await fetch(base + '/metrics')).json()
++  assert.equal(body.errors, 1)
++  assert.equal(body.samples, 1)
++})
++
++test('solicitudes canceladas no generan sample y cuentan cancelled', async t => {
++  const server = createInstrumentedServer(() => {
++    // nunca responde
++  }).listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const addr = server.address()
++  assert.ok(addr && typeof addr === 'object')
++  const port = addr.port
++  const req = http.request({ host: '127.0.0.1', port, path: '/hang', method: 'GET' })
++  req.on('error', () => {})
++  req.end()
++  await new Promise(r => setTimeout(r, 30))
++  req.destroy()
++  await new Promise(r => setTimeout(r, 80))
++  const base = 'http://127.0.0.1:' + port
++  const body = await (await fetch(base + '/metrics')).json()
++  assert.equal(body.requests, 1)
++  assert.equal(body.cancelled, 1)
++  assert.equal(body.samples, 0)
++})
++
++test('createApi expone /metrics sin romper /tasks', async t => {
++  const server = createApi().listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const addr = server.address()
++  assert.ok(addr && typeof addr === 'object')
++  const base = 'http://127.0.0.1:' + addr.port
++  const metrics = await (await fetch(base + '/metrics')).json()
++  assert.equal(metrics.requests, 0)
++  const list = await fetch(base + '/tasks')
++  assert.equal(list.status, 200)
++  const after = await (await fetch(base + '/metrics')).json()
++  assert.equal(after.requests, 1)
++  assert.equal(after.samples, 1)
++})

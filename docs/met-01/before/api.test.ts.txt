@@ -1,0 +1,52 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { createApi } from '../src/api.js'
+import { SimulatedMemory } from './simulated-memory.js'
+
+test('contrato HTTP', async t => {
+  const server = createApi().listen(0, '127.0.0.1')
+  t.after(() => server.close())
+  await once(server, 'listening')
+  const addr = server.address()
+  assert.ok(addr && typeof addr === 'object')
+  const url = 'http://127.0.0.1:' + addr.port + '/tasks'
+  const post = (body: string, key = 'demo', type = 'application/json') =>
+    fetch(url, { method: 'POST', body, headers: {
+      'Content-Type': type, 'Idempotency-Key': key
+    } })
+  async function error(response: Promise<Response>, status: number, code: string) {
+    const res = await response
+    assert.equal(res.status, status)
+    assert.deepEqual(await res.json(), { error: { code } })
+  }
+  const body = '{"title":" Demo "}'
+  await error(post(body, ''), 400, 'INVALID_KEY')
+  await error(post(body, 'demo', 'text/plain'), 415, 'EXPECTED_JSON')
+  await error(post('{'), 400, 'INVALID_JSON')
+  await error(post('x'.repeat(4097)), 413, 'BODY_TOO_LARGE')
+  for (const data of [null, {}, { title: 1 }, { title: ' ' }, { title: 'x'.repeat(121) },
+    { title: 'a', extra: true }]) {
+    await error(post(JSON.stringify(data)), 422, 'INVALID_TASK')
+  }
+  await error(fetch(url + '/unknown'), 404, 'NOT_FOUND')
+  await error(fetch(url, { method: 'DELETE' }), 405, 'METHOD_NOT_ALLOWED')
+  const created = await post(body)
+  assert.equal(created.status, 201)
+  const task = await created.json()
+  assert.equal(task.title, 'Demo')
+  assert.ok(task.id)
+  const replay = await post('{"title":"Demo"}')
+  assert.equal(replay.status, 200)
+  assert.deepEqual(await replay.json(), task)
+  await error(post('{"title":"Otra"}'), 409, 'KEY_CONFLICT')
+  assert.deepEqual(await (await fetch(url)).json(), [task])
+})
+
+test('memoria simulada de prueba, sin Meko', async () => {
+  const memory = new SimulatedMemory()
+  const decision = 'ADR demo. Exigir Idempotency-Key'
+  const id = await memory.add(decision)
+  assert.deepEqual(await memory.search('ADR'), [{ id, decision }])
+  assert.deepEqual(await new SimulatedMemory().search('ADR'), [])
+})

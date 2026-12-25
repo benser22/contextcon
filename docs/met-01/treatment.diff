@@ -1,0 +1,377 @@
+diff --git a/src/api.ts b/src/api.ts
+index 5f1350e..f3f5513 100644
+--- a/src/api.ts
++++ b/src/api.ts
+@@ -1,9 +1,109 @@
+-import { createServer } from 'node:http'
++import { createServer, type RequestListener, type Server } from 'node:http'
++import { performance } from 'node:perf_hooks'
+ import { Tasks, parseTitle } from './tasks.js'
+ 
++type NowMs = () => number
++
++const MAX_SAMPLES = 100
++
++export function createInstrumentedServer(
++  handler: RequestListener,
++  nowMs: NowMs = () => performance.now(),
++): Server {
++  let requests = 0
++  let errors = 0
++  let cancelled = 0
++  const samples: number[] = []
++
++  function metricsSnapshot() {
++    const n = samples.length
++    let p50: number | null = null
++    let p95: number | null = null
++    if (n > 0) {
++      const sorted = [...samples].sort((a, b) => a - b)
++      p50 = sorted[Math.ceil(0.5 * n) - 1]
++      p95 = sorted[Math.ceil(0.95 * n) - 1]
++    }
++    return { requests, errors, cancelled, samples: n, p50Ms: p50, p95Ms: p95 }
++  }
++
++  const server = createServer((req, res) => {
++    const pathname = req.url?.split('?')[0]
++
++    if (pathname === '/metrics') {
++      if (req.method === 'GET') {
++        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
++        res.end(JSON.stringify(metricsSnapshot()))
++      } else {
++        res.setHeader('Allow', 'GET')
++        res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8' })
++        res.end(JSON.stringify({ error: { code: 'METHOD_NOT_ALLOWED' } }))
++      }
++      return
++    }
++
++    const start = nowMs()
++    let counted = false
++    let contentType: string | undefined
++
++    const originalSetHeader = res.setHeader.bind(res)
++    res.setHeader = (name, value) => {
++      if (typeof name === 'string' && name.toLowerCase() === 'content-type') {
++        contentType = Array.isArray(value) ? value.join(',') : String(value)
++      }
++      return originalSetHeader(name, value)
++    }
++    const originalWriteHead = res.writeHead.bind(res)
++    res.writeHead = function (statusCode: number, ...args: unknown[]) {
++      const headers = (typeof args[0] === 'object' && args[0] !== null
++        ? args[0]
++        : args[1]) as Record<string, string | string[] | number | undefined> | undefined
++      if (headers) {
++        for (const key of Object.keys(headers)) {
++          if (key.toLowerCase() === 'content-type') {
++            const v = headers[key]
++            if (v !== undefined) {
++              contentType = Array.isArray(v) ? v.join(',') : String(v)
++            }
++          }
++        }
++      }
++      return originalWriteHead(statusCode, ...(args as []))
++    }
++
++    res.once('finish', () => {
++      if (counted) return
++      counted = true
++      requests += 1
++      const status = res.statusCode
++      if (status >= 400 && status <= 599) errors += 1
++      let isSse = false
++      if (contentType !== undefined) {
++        isSse = contentType.split(';')[0].trim().toLowerCase() === 'text/event-stream'
++      }
++      if (!isSse) {
++        const duration = Math.max(0, Math.floor(nowMs() - start))
++        samples.push(duration)
++        if (samples.length > MAX_SAMPLES) samples.shift()
++      }
++    })
++
++    res.once('close', () => {
++      if (counted) return
++      counted = true
++      requests += 1
++      cancelled += 1
++    })
++
++    handler(req, res)
++  })
++
++  return server
++}
++
+ export function createApi() {
+   const tasks = new Tasks()
+-  return createServer(async (req, res) => {
++  const handler: RequestListener = async (req, res) => {
+     function send(status: number, data: unknown) {
+       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
+       res.end(JSON.stringify(data))
+@@ -49,5 +149,7 @@ export function createApi() {
+     const result = tasks.create(key, title)
+     if (!result) return fail(409, 'KEY_CONFLICT')
+     send(result.status, result.task)
+-  })
++  }
++
++  return createInstrumentedServer(handler)
+ }
+diff --git a/test/api.test.ts b/test/api.test.ts
+index 4c09d2e..8922ff6 100644
+--- a/test/api.test.ts
++++ b/test/api.test.ts
+@@ -1,16 +1,21 @@
+ import test from 'node:test'
+ import assert from 'node:assert/strict'
+ import { once } from 'node:events'
+-import { createApi } from '../src/api.js'
++import type { AddressInfo } from 'node:net'
++import { createApi, createInstrumentedServer } from '../src/api.js'
+ import { SimulatedMemory } from './simulated-memory.js'
+ 
++function baseUrl(server: { address(): unknown }) {
++  const addr = server.address()
++  assert.ok(addr && typeof addr === 'object')
++  return 'http://127.0.0.1:' + (addr as AddressInfo).port
++}
++
+ test('contrato HTTP', async t => {
+   const server = createApi().listen(0, '127.0.0.1')
+   t.after(() => server.close())
+   await once(server, 'listening')
+-  const addr = server.address()
+-  assert.ok(addr && typeof addr === 'object')
+-  const url = 'http://127.0.0.1:' + addr.port + '/tasks'
++  const url = baseUrl(server) + '/tasks'
+   const post = (body: string, key = 'demo', type = 'application/json') =>
+     fetch(url, { method: 'POST', body, headers: {
+       'Content-Type': type, 'Idempotency-Key': key
+@@ -50,3 +55,221 @@ test('memoria simulada de prueba, sin Meko', async () => {
+   assert.deepEqual(await memory.search('ADR'), [{ id, decision }])
+   assert.deepEqual(await new SimulatedMemory().search('ADR'), [])
+ })
++
++test('GET /metrics devuelve 200 con los seis campos en cero', async t => {
++  const server = createApi().listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const res = await fetch(baseUrl(server) + '/metrics')
++  assert.equal(res.status, 200)
++  assert.deepEqual(await res.json(), {
++    requests: 0, errors: 0, cancelled: 0, samples: 0, p50Ms: null, p95Ms: null,
++  })
++})
++
++test('/metrics ignora query y métodos no GET devuelven 405 sin contar', async t => {
++  const server = createApi().listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const base = baseUrl(server)
++
++  const res = await fetch(base + '/metrics?x=1', { method: 'POST' })
++  assert.equal(res.status, 405)
++  assert.equal(res.headers.get('allow'), 'GET')
++
++  const metrics = await (await fetch(base + '/metrics')).json()
++  assert.deepEqual(metrics, {
++    requests: 0, errors: 0, cancelled: 0, samples: 0, p50Ms: null, p95Ms: null,
++  })
++})
++
++test('respuesta 200 cuenta requests y una muestra de latencia', async t => {
++  const server = createApi().listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const base = baseUrl(server)
++
++  await fetch(base + '/tasks')
++  const metrics = await (await fetch(base + '/metrics')).json()
++  assert.equal(metrics.requests, 1)
++  assert.equal(metrics.errors, 0)
++  assert.equal(metrics.cancelled, 0)
++  assert.equal(metrics.samples, 1)
++  assert.equal(typeof metrics.p50Ms, 'number')
++  assert.equal(typeof metrics.p95Ms, 'number')
++  assert.ok(metrics.p50Ms >= 0)
++})
++
++test('respuesta 4xx cuenta errors y una muestra', async t => {
++  const server = createApi().listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const base = baseUrl(server)
++
++  await fetch(base + '/tasks', { method: 'POST' })
++  const metrics = await (await fetch(base + '/metrics')).json()
++  assert.equal(metrics.requests, 1)
++  assert.equal(metrics.errors, 1)
++  assert.equal(metrics.cancelled, 0)
++  assert.equal(metrics.samples, 1)
++})
++
++test('cancelación cuenta requests y cancelled, nunca errors ni latencia', async t => {
++  const server = createInstrumentedServer(() => { /* nunca responde */ })
++    .listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const base = baseUrl(server)
++
++  const ac = new AbortController()
++  const p = fetch(base + '/x', { signal: ac.signal })
++  await new Promise(r => setTimeout(r, 30))
++  ac.abort()
++  await p.catch(() => {})
++  await new Promise(r => setTimeout(r, 30))
++
++  const metrics = await (await fetch(base + '/metrics')).json()
++  assert.equal(metrics.requests, 1)
++  assert.equal(metrics.cancelled, 1)
++  assert.equal(metrics.errors, 0)
++  assert.equal(metrics.samples, 0)
++  assert.equal(metrics.p50Ms, null)
++  assert.equal(metrics.p95Ms, null)
++})
++
++test('close posterior a finish no suma nada', async t => {
++  const server = createInstrumentedServer((_req, res) => {
++    res.end('ok')
++  }).listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const base = baseUrl(server)
++
++  await fetch(base + '/x')
++  await new Promise(r => setTimeout(r, 30))
++
++  const metrics = await (await fetch(base + '/metrics')).json()
++  assert.equal(metrics.requests, 1)
++  assert.equal(metrics.cancelled, 0)
++})
++
++test('SSE completado cuenta tráfico y errores pero nunca latencia', async t => {
++  const server = createInstrumentedServer((_req, res) => {
++    res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8' })
++    res.end('data: hi\n\n')
++  }).listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const base = baseUrl(server)
++
++  await fetch(base + '/x')
++  const metrics = await (await fetch(base + '/metrics')).json()
++  assert.equal(metrics.requests, 1)
++  assert.equal(metrics.errors, 0)
++  assert.equal(metrics.samples, 0)
++  assert.equal(metrics.p50Ms, null)
++})
++
++test('SSE con estado 5xx cuenta errors pero no latencia', async t => {
++  const server = createInstrumentedServer((_req, res) => {
++    res.writeHead(500, { 'Content-Type': 'text/event-stream' })
++    res.end('data: err\n\n')
++  }).listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const base = baseUrl(server)
++
++  await fetch(base + '/x')
++  const metrics = await (await fetch(base + '/metrics')).json()
++  assert.equal(metrics.requests, 1)
++  assert.equal(metrics.errors, 1)
++  assert.equal(metrics.samples, 0)
++})
++
++test('percentiles usan posición ceil(p × n) sin interpolar', async t => {
++  let clock = 0
++  let release: (() => void) | null = null
++  const server = createInstrumentedServer(async (_req, res) => {
++    await new Promise<void>(resolve => { release = resolve })
++    res.end('ok')
++  }, () => clock).listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const base = baseUrl(server)
++
++  async function request(duration: number) {
++    release = null
++    clock = 0
++    const p = fetch(base + '/x')
++    while (!release) await new Promise(r => setTimeout(r, 1))
++    clock = duration
++    ;(release as () => void)()
++    await p
++  }
++
++  // Duraciones: 1, 2, 3, ..., 20
++  for (let d = 1; d <= 20; d++) await request(d)
++
++  const metrics = await (await fetch(base + '/metrics')).json()
++  assert.equal(metrics.samples, 20)
++  // p50: ceil(0.5 * 20) = 10 → sorted[9] = 10
++  assert.equal(metrics.p50Ms, 10)
++  // p95: ceil(0.95 * 20) = ceil(19) = 19 → sorted[18] = 19
++  assert.equal(metrics.p95Ms, 19)
++})
++
++test('solo se retienen las últimas 100 muestras', async t => {
++  let clock = 0
++  let release: (() => void) | null = null
++  const server = createInstrumentedServer(async (_req, res) => {
++    await new Promise<void>(resolve => { release = resolve })
++    res.end('ok')
++  }, () => clock).listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const base = baseUrl(server)
++
++  async function request(duration: number) {
++    release = null
++    clock = 0
++    const p = fetch(base + '/x')
++    while (!release) await new Promise(r => setTimeout(r, 1))
++    clock = duration
++    ;(release as () => void)()
++    await p
++  }
++
++  // 150 solicitudes: 1..150. Solo las últimas 100 (51..150) deben quedar.
++  for (let d = 1; d <= 150; d++) await request(d)
++
++  const metrics = await (await fetch(base + '/metrics')).json()
++  assert.equal(metrics.requests, 150)
++  assert.equal(metrics.samples, 100)
++  // La muestra más chica restante es 51.
++  assert.equal(metrics.p50Ms, 51 + Math.ceil(0.5 * 100) - 1)
++})
++
++test('reloj opcional nowMs controla la latencia', async t => {
++  let clock = 100
++  let release: (() => void) | null = null
++  const server = createInstrumentedServer(async (_req, res) => {
++    await new Promise<void>(resolve => { release = resolve })
++    res.end('ok')
++  }, () => clock).listen(0, '127.0.0.1')
++  t.after(() => server.close())
++  await once(server, 'listening')
++  const base = baseUrl(server)
++
++  release = null
++  clock = 100
++  const p = fetch(base + '/x')
++  while (!release) await new Promise(r => setTimeout(r, 1))
++  clock = 125
++  ;(release as () => void)()
++  await p
++
++  const metrics = await (await fetch(base + '/metrics')).json()
++  assert.equal(metrics.samples, 1)
++  assert.equal(metrics.p50Ms, 25)
++  assert.equal(metrics.p95Ms, 25)
++})

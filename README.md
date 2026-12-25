@@ -4,6 +4,8 @@ Challenge 01. Can a team change coding agents without restating an engineering d
 
 This repository contains the corrected TypeScript API, independent HTTP checks, an English/Spanish evidence replay, and an optional local Meko example. All addresses below are **local development endpoints**, not deployed links. No accounts or model calls are needed for the replay or tests.
 
+[Open the hosted interactive demo](https://benser22.github.io/contextcon/) (recorded synthetic evidence; no live Meko connection).
+
 ## 1. View the recorded results
 
 Use Node.js 22.16 or newer. From the repository root on Windows PowerShell or Linux, run:
@@ -64,17 +66,28 @@ The rule counts completed streams in traffic and HTTP errors but excludes their 
 
 The five ordinary requests took 10, 20, 20, 40 and 100 ms on a virtual clock. Completed streams lasted 60 and 120 seconds. Two connections then ended early. The control interpolated and included completed streams. Both submissions received the same durations. The difference concerns the sample and percentile definition, not faster network requests.
 
-Each group combines checks. One defect can affect several groups. The eight groups cover the real entry point, ordinary responses, SSE, cancellations, effective content type, percentile rank, the rolling window and concurrency. The independent suite later exposed an extra header-list case. The reviewer also identified stale SSE classification after header removal. The corrected implementation passed 15/15 local tests, 8/8 HTTP groups and 3/3 extra cases. These scores belong to different stages.
+Each group combines checks. One defect can affect several groups. The eight groups cover the real entry point, ordinary responses, SSE, cancellations, effective content type, percentile rank, the rolling window and concurrency. Three exploratory cases outside the eight groups tested header handling. The reviewer also identified stale SSE classification after header removal. The corrected implementation passed 15/15 local tests, 8/8 HTTP groups and 3/3 extra cases. These scores belong to different stages.
 
 | Stage (separate evidence) | Without memory | With memory / corrected |
 | --- | ---: | ---: |
 | Historical health task, first submissions | 2/4 checks | 4/4 checks |
 | Metrics task, first submissions | 0/8 HTTP groups | 8/8 HTTP groups |
+| Same first submissions, exploratory header cases | 2/3 cases | 1/3 cases |
 | Corrected metrics implementation, after independent review | Not evaluated | 15/15 local tests; 8/8 HTTP groups; 3/3 extra cases |
 
 A separate /health task scored 2/4 versus 4/4. Only the memory variant returned the required boolean and an exact synthetic label absent from the prompt. This is historical evidence. The corrected task API does not implement /health.
 
-The snapshot stores each series row as requests, counted errors, cancellations, eligible samples, p50 and p95 (ms). The replay rounds to two decimals. The original agent workspaces, recordings of private chats, raw receipts and hidden answers are excluded. One pair per task, separate chats and folders on the same PC, no OS isolation. Both implementation sessions ran extra tests. We did not measure Trae tokens or rework. These observations cannot establish a general causal effect.
+The snapshot stores each series row as requests, counted errors, cancellations, eligible samples, p50 and p95 (ms). The replay rounds to two decimals. The original agent workspaces, recordings of private chats, raw receipts and the private health label are excluded. The MET-01 decision is available for inspection after the experiment. One pair per task, separate chats and folders on the same PC, no OS isolation. Both implementation sessions ran extra tests. We did not measure Trae tokens or rework. These observations cannot establish a general causal effect.
+
+### Recheck the first submissions without models
+
+The control passed **2/3** extra cases and the Meko version passed **1/3**. Both mishandled a flat header array. Only the Meko version also dropped a valid latency sample after the server removed the SSE header. These exploratory checks do not change the original eight-group score.
+
+Inspect the [MET-01 evidence](docs/met-01/README.md), including the complete synthetic ADR, common prompt, read path, frozen submission diffs and recorded measurements. After installing dependencies as above, stop the API on port 3000 and run this from the root with Git available:
+
+    node docs/met-01/replay.mjs
+
+This checks the submitted files and reruns HTTP tests against them. It cannot replay model reasoning or independently verify historical Meko access. The control received no decision. We did not compare Meko with an agent reading the same ADR from a file, so these results do not show an advantage over a traditional ADR.
 
 ## 4. Optional fresh Meko verification
 

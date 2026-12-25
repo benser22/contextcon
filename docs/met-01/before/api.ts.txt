@@ -1,0 +1,53 @@
+import { createServer } from 'node:http'
+import { Tasks, parseTitle } from './tasks.js'
+
+export function createApi() {
+  const tasks = new Tasks()
+  return createServer(async (req, res) => {
+    function send(status: number, data: unknown) {
+      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
+      res.end(JSON.stringify(data))
+    }
+    function fail(status: number, code: string) {
+      send(status, { error: { code } })
+    }
+
+    if (req.url?.split('?')[0] !== '/tasks') return fail(404, 'NOT_FOUND')
+    if (req.method === 'GET') return send(200, tasks.list())
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'GET, POST')
+      return fail(405, 'METHOD_NOT_ALLOWED')
+    }
+    const key = req.headers['idempotency-key']
+    if (typeof key !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(key))
+      return fail(400, 'INVALID_KEY')
+    if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json')
+      return fail(415, 'EXPECTED_JSON')
+
+    const chunks: Buffer[] = []
+    let bytes = 0
+    try {
+      for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+        bytes += chunk.length
+        if (bytes > 4096) {
+          req.resume()
+          return fail(413, 'BODY_TOO_LARGE')
+        }
+        chunks.push(chunk)
+      }
+    } catch {
+      return fail(400, 'BAD_REQUEST')
+    }
+    let body: unknown
+    try {
+      body = JSON.parse(Buffer.concat(chunks).toString())
+    } catch {
+      return fail(400, 'INVALID_JSON')
+    }
+    const title = parseTitle(body)
+    if (!title) return fail(422, 'INVALID_TASK')
+    const result = tasks.create(key, title)
+    if (!result) return fail(409, 'KEY_CONFLICT')
+    send(result.status, result.task)
+  })
+}
