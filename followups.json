@@ -12,7 +12,7 @@
     "total": 8
   },
   "native": {
-    "query": "report(records) report.mjs convenciones del equipo implementación",
+    "query": "report(records) report.mjs convenciones del equipo implementaciÃ³n",
     "memory": 2,
     "knowledge": 1,
     "artifactBytes": 657,
@@ -93,5 +93,56 @@
     ],
     "artifactHash": "b86a9731db023c2498c3c65140a6b085dbd570f75b2a65d412065c45aaa20846",
     "failedCase": "flat headers"
+  },
+  "cycle": {
+    "scores": [
+      7,
+      8
+    ],
+    "total": 8,
+    "calls": [
+      {
+        "query": "report.mjs report(records) reviewer lesson bug fix",
+        "responseSha256": "0808643e14e95c5239efaa23b75caae579227e3126e7cdf4672d8580644c5f76",
+        "lessonRetrieved": false,
+        "at": "2026-12-26T04:16:30.974Z"
+      },
+      {
+        "query": "ContextCon traffic report stream ordinary cancelled sentHeaders content-type",
+        "responseSha256": "b264b830e6fa9b115d74d5e432a28ca12d8bea9d8c93df2dc325e050cdf726b8",
+        "lessonRetrieved": true,
+        "at": "2026-12-26T04:16:35.355Z"
+      }
+    ],
+    "lessonHash": "214c52b03eb5964d344ef573df6a603edf2cad81f714b784749f4493c988d279",
+    "responseAudit": "First exact; second fresh read returned same lesson but historic full digest differs",
+    "mode": "manual prompts, automatic handoff",
+    "codex": {
+      "scores": [
+        7,
+        8
+      ],
+      "total": 8,
+      "unattended": true,
+      "responseVerified": true
+    }
+  },
+  "version": {
+    "scores": [
+      4,
+      9,
+      9
+    ],
+    "total": 9,
+    "commits": [
+      "f5920a67abf8e8d63ae22f785b3fc6ee18b617e1",
+      "b9abc56599f292c07aeb10b28ad43d1810a177a6"
+    ],
+    "queries": [
+      "RETRY-01 retry delay decision",
+      "RETRY-01 revision supersedes approved retry",
+      "RETRY-01 revision 3 or later approved supersedes revision 2"
+    ],
+    "matchedBodies": 3
   }
 }
