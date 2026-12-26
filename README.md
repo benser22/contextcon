@@ -15,8 +15,10 @@ This repository contains the corrected TypeScript API, independent HTTP checks, 
 | [TRAFFIC-R1](docs/traffic-r1/README.md): fixed multi-source retrieval | 8/8 report checks |
 | [NATIVE-01](docs/native-mcp/README.md): agent-chosen MCP retrieval | 2 memories, 1 indexed standard, verified 657-byte artifact, 8/8 report checks |
 | [ABLATION-R1](docs/ablation-r1/README.md): equal knowledge + distractors, without/with memories | 7/8 vs 8/8; two searches and one artifact read each |
+| [AUTO-CYCLE](docs/automatic-cycle/README.md): manually started agents, automatic handoff | 7/8 to 8/8; supervised DeepSeek handoff and separate unattended Codex 7/8 to 8/8, exact original response captured |
+| [VERSION-R1](docs/version-transfer/README.md): policy update across Git repositories | Stale ADR 4/9; Meko 9/9; synchronized ADR 9/9 |
 
-**What Meko adds:** one shared retrieval interface for decisions, review diagnoses, indexed knowledge and artifacts across independent workspaces. In NATIVE-01 the agent chose its query, selected the referenced artifact, then edited code. Observed tool calls were written and read back as Meko conversation messages. This does not establish superiority over an equally informed ADR or measure provider token savings.
+**What Meko adds:** one shared retrieval interface for decisions, review diagnoses, indexed knowledge and artifacts across independent workspaces. In NATIVE-01 the agent chose its query, selected the referenced artifact, then edited code. Observed tool calls were written and read back as Meko conversation messages. The new VERSION-R1 example shows distribution of an updated decision without a copied local ADR; the synchronized ADR performs equally well. It does not establish superiority over an equally informed ADR or measure provider token savings. AUTO-CYCLE includes a supervised DeepSeek handoff and a separate one-command, unattended Codex CLI run. OpenCode CLI quota and an initial Codex MCP permission failure were recorded separately.
 
 Quick recorded replay, no model calls, no Meko, no package installation:
 
@@ -31,6 +33,13 @@ Open http://127.0.0.1:4186/ and select LEARN-01 or Agent-chosen MCP. The hosted 
     node docs/native-mcp/verify.mjs
     node docs/native-mcp/check-report.mjs
     node docs/ablation-r1/replay.mjs
+    node docs/automatic-cycle/replay.mjs
+    node docs/automatic-cycle/replay.mjs --codex
+    node docs/version-transfer/replay.mjs
+
+For a short live Meko transport and test replay, with the local container started:
+
+    node docs/automatic-cycle/demo.mjs --container YOUR_LOCAL_MEKO_CONTAINER
 
 ## 1. View the original MET-01 recorded results
 

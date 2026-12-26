@@ -1,0 +1,3 @@
+TEAM DECISION RETRY-01 | revision 1 | approved
+Retry status 429 or 503, only GET. attempt is the one-based number of the completed failed attempt; allow retry only if attempt < 3. Delay in milliseconds is 100 * 2 ** (attempt - 1). Otherwise return null, including attempts outside positive integers.
+Provenance: synthetic policy-source Git commit f5920a67abf8e8d63ae22f785b3fc6ee18b617e1

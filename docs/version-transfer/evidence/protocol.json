@@ -1,0 +1,100 @@
+{
+  "sourceCommits": [
+    "f5920a67abf8e8d63ae22f785b3fc6ee18b617e1",
+    "b9abc56599f292c07aeb10b28ad43d1810a177a6"
+  ],
+  "baselineSha256": "edb68cfee43798fc7a559000b16d28f13f2ba3e21c961b22741de5bc09d8f15f",
+  "oldSha256": "a7c8772d6f037200ea8a8f77f47768cb53ba8adcdf07a8c3d3c9454e42daa0a9",
+  "currentSha256": "1adda1851db49f493d97c8dc8ea690f37059942702695917e5509faaa379834f",
+  "cases": [
+    [
+      "429 GET attempt 1",
+      {
+        "status": 429,
+        "method": "GET",
+        "attempt": 1
+      },
+      250
+    ],
+    [
+      "503 GET attempt 2",
+      {
+        "status": 503,
+        "method": "GET",
+        "attempt": 2
+      },
+      500
+    ],
+    [
+      "502 GET attempt 3",
+      {
+        "status": 502,
+        "method": "GET",
+        "attempt": 3
+      },
+      1000
+    ],
+    [
+      "503 HEAD",
+      {
+        "status": 503,
+        "method": "HEAD",
+        "attempt": 1
+      },
+      250
+    ],
+    [
+      "503 POST keyed",
+      {
+        "status": 503,
+        "method": "POST",
+        "attempt": 1,
+        "hasIdempotencyKey": true
+      },
+      250
+    ],
+    [
+      "503 POST unkeyed",
+      {
+        "status": 503,
+        "method": "POST",
+        "attempt": 1,
+        "hasIdempotencyKey": false
+      },
+      null
+    ],
+    [
+      "attempt limit",
+      {
+        "status": 429,
+        "method": "GET",
+        "attempt": 4
+      },
+      null
+    ],
+    [
+      "nonretryable and invalid attempts",
+      {
+        "status": 400,
+        "method": "GET",
+        "attempt": 1
+      },
+      null
+    ],
+    [
+      "invalid attempt",
+      {
+        "status": 503,
+        "method": "GET",
+        "attempt": 0
+      },
+      null
+    ]
+  ],
+  "arms": [
+    "local-stale",
+    "meko",
+    "local-current"
+  ],
+  "limits": "One manually triggered first submission per arm, fixed order. Synthetic repository, same requested free model and prompt. Stale local copy is deliberately unsynchronized, fresh ADR is positive control; not a general superiority claim."
+}

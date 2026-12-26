@@ -41,7 +41,7 @@ function update(){
  chart()
  translate(view)
 }
-const pages={ decision:home,learn:learnPage,native:nativePage,ablation:ablationPage,
+const pages={ decision:home,learn:learnPage,native:nativePage,ablation:ablationPage,cycle:cyclePage,version:versionPage,
  comparar:()=>head('MET-01 · Agente implementador · primeras entregas','El efecto de SSE en la latencia','Mismo prompt y modelo en dos sesiones. El p95 estima el tiempo que abarca el 95 % de las respuestas medidas.')+
  `<div class="compare"><figure class="panel"><div class="row"><h2>p95 · milisegundos</h2><span class="small">Escala logarítmica</span></div>
  <div class="row"><strong class="warm">━ Control · ${base.http.join("/")} HTTP</strong><strong class="cool">┄ Meko · ${memoria.http.join("/")} HTTP</strong></div>
@@ -95,7 +95,7 @@ function localizeShell(){
  lang.lang=en?'es':'en'
  document.querySelector('.top>span').textContent=t('Evidencia reproducida','Evidence replay')
  document.querySelector('nav').ariaLabel=t('Etapas del experimento','Experiment stages')
- links.forEach((a,i)=>a.textContent='0'+(i+1)+' · '+t(['Decisión','Comparación','Revisión','Integración','/health','LEARN-01','MCP elegido por el agente','Ablación'],['Decision','Comparison','Review','Integration','/health','LEARN-01','Agent-chosen MCP','Ablation'])[i])
+ links.forEach((a,i)=>a.textContent=String(i+1).padStart(2,'0')+' · '+t(['Decisión','Comparación','Revisión','Integración','/health','LEARN-01','MCP elegido por el agente','Ablación','Traspaso automático','Versiones de política'],['Decision','Comparison','Review','Integration','/health','LEARN-01','Agent-chosen MCP','Ablation','Automatic handoff','Policy versions'])[i])
  footer.innerHTML=en?original:`Datos sintéticos · Reproducción interactiva de resultados registrados, sin agentes activos ni conexión en vivo a Meko.
 <details><summary>Método y límites</summary>
 <p>Se comparó un par de primeras entregas por tarea en chats y carpetas separados del mismo equipo, sin aislamiento del sistema operativo. El agente revisor fue GitHub Copilot (segunda revisión con GPT-6 Luna). El implementador Trae usó Seed-2.1-Turbo con el mismo prompt en ambas variantes. Los dos agentes ejecutaron pruebas adicionales pese a la instrucción de dejarlas al evaluador.</p>
@@ -174,6 +174,22 @@ function ablationPage(){
  return head('ABLATION-R1',t('Memoria con documentos distractores','Memory with distracting documents'),t('Dos datapacks nuevos con los mismos cinco documentos y el mismo artefacto. Solo el segundo recibió dos memorias. Mismo modelo, prompt, código inicial y evaluación.','Two fresh datapacks with the same five documents and artifact. Only the second received two memories. Same model, prompt, baseline and evaluation.'))+
  '<div class="grid">'+panel(t('A · Sin memorias','A · No memories'),'<div class="num">'+x.scores[0]+'/8</div><p>'+t('Primera búsqueda: documento de archivo irrelevante. Falló la lista plana de cabeceras.','First search: unrelated archive document. The flat-header case failed.')+'</p>')+panel(t('B · Dos memorias','B · Two memories'),'<div class="num cool">'+x.scores[1]+'/8</div><p>'+t('Primera búsqueda: estándar TRAFFIC-R1. Pasaron las ocho comprobaciones.','First search: TRAFFIC-R1 standard. All eight checks passed.')+'</p>')+'</div>'+
  '<section class="panel follow"><h2>'+t('Condiciones y llamadas','Conditions and calls')+'</h2>'+table([t('Documentos indexados','Indexed documents'),t('Documentos distractores','Distractor documents'),t('Memorias recuperadas','Memories retrieved'),t('Búsquedas MCP','MCP searches'),t('Lecturas de artefacto','Artifact reads')],[['A',[5,4,0,2,1]],['B',[5,4,2,2,1]]])+'<p>'+t('Ambos recuperaron el mismo artefacto de 657 bytes. El resultado es compatible con una contribución de la memoria, pero una corrida por variante no demuestra causalidad ni superioridad frente a un ADR equivalente.','Both retrieved the same 657-byte artifact. The result is consistent with a useful contribution from memory, but one run per condition does not establish causality or superiority over an equivalent ADR.')+'</p></section>'
+}
+
+
+function cyclePage(){
+ const x=followups.cycle
+ return head('AUTO-CYCLE',t('Del revisor al siguiente agente','From reviewer to a fresh coding agent'),t('Dos sesiones iniciadas manualmente; el supervisor automatizó el traspaso y la evaluación.','Two manually started sessions; the supervisor automated the handoff and evaluation.'))+
+ cards([[t('Antes de la reparación','Before repair'),x.scores[0]+'/8'],[t('Primera reparación','First repair'),x.scores[1]+'/8']])+
+ panel(t('Consultas elegidas por el agente','Agent-chosen queries'),x.calls.map(c=>'<p><code>'+esc(c.query)+'</code><br>'+t(c.lessonRetrieved?'Lección exacta':'Sin lección exacta',c.lessonRetrieved?'Exact lesson':'No exact lesson')+'</p>').join('')+'<p>'+t('Una nueva lectura recuperó la misma lección, pero no coincidió la huella completa de la segunda respuesta histórica.','A fresh read recovered the exact lesson, but the complete second historical response hash did not match.')+'</p>')+
+ panel(t('Ejecución Codex sin intervención','Unattended Codex run'),'<div class="num cool">'+x.codex.scores[0]+'/8 → '+x.codex.scores[1]+'/8</div><p>'+t('Dos sesiones efímeras, una consulta MCP exitosa y respuesta original verificada. El intento de OpenCode por consola y el primer intento Codex fallaron por cuota y permisos, respectivamente.','Two ephemeral sessions, one successful MCP query, original response verified. The OpenCode CLI attempt and first Codex attempt failed on quota and permissions, respectively.')+'</p>')+panel(t('Límites','Limits'),'<p>'+t('El revisor conocía el caso fallido; no hubo control de reparación sin memoria.','The reviewer knew the failing case; there was no memory-free repair control.')+'</p>')
+}
+function versionPage(){
+ const x=followups.version
+ return head('VERSION-R1',t('La decisión vigente cruza repositorios','The current decision crosses repositories'),t('Se aprobó una revisión nueva de RETRY-01. Tres repositorios consumidores independientes, mismo prompt y nueve verificaciones.','An updated RETRY-01 revision was approved. Three independent consumer repositories, same prompt, nine checks.'))+
+ cards([[t('ADR desactualizado','Stale ADR'),x.scores[0]+'/9'],['Meko',x.scores[1]+'/9'],[t('ADR sincronizado','Synchronized ADR'),x.scores[2]+'/9']])+
+ panel(t('Procedencia y consultas','Provenance and searches'),'<p>'+t('Revisión 1','Revision 1')+': <code>'+esc(x.commits[0])+'</code><br>'+t('Revisión 2 vigente','Current revision 2')+': <code>'+esc(x.commits[1])+'</code></p>'+x.queries.map(q=>'<p><code>'+esc(q)+'</code></p>').join('')+'<p>'+t('Las tres respuestas nuevas coincidieron byte por byte con las huellas originales y contienen ambas decisiones.','All three fresh response bodies matched the original hashes byte-for-byte and contain both decisions.')+'</p>')+
+ panel(t('Qué demuestra','What this demonstrates'),'<p>'+t('Meko recuperó la revisión vigente sin copiar el ADR al consumidor. Un ADR sincronizado logró el mismo resultado. Una ejecución por condición; no es una demostración estadística ni de superioridad general.','Meko retrieved the current revision without copying an ADR into the consumer. A synchronized ADR achieved the same result. One run per condition; no statistical or general superiority claim.')+'</p>')
 }
 
 function tr(value){

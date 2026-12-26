@@ -27,6 +27,10 @@
     "before.mjs": "a9ef23f4dc902cefebe74642949849078ebac2c2bf4867ff2fe778b5f15383e3",
     "coder-prompt.txt": "7955de11ad2b060c002900991f94c8c8eabab72cdc8aa96abde21a77266f9e0b",
     "lesson.txt": "214c52b03eb5964d344ef573df6a603edf2cad81f714b784749f4493c988d279",
+    "response-1-audit.json": "d8625299241f5d7b482efb93d050ec5b17a3bc6a95267e12d2836f3c984f5c23",
+    "response-1.json": "0808643e14e95c5239efaa23b75caae579227e3126e7cdf4672d8580644c5f76",
+    "response-2-fresh-audit.json": "7545f52cc2fc34d5aae19a05e1171aef7cad74cf2e3df13cc507f7f5525f5ee1",
+    "response-2-fresh.json": "a3269736ba4651337c652b321151961f8736918f32e27ba05a8e994dc1947457",
     "reviewer-prompt.txt": "650cd2a02d076fa8439d86cc0ee3ad5e7cce6165718c31b3ec7068e7993b316d"
   },
   "limits": "One synthetic run, two manually invoked sessions. Exact native Meko conversation readback verified by gateway; evidence compiled by application, not cryptographically authenticated. Source is first unmodified agent submission; harness checkout appended one newline. No claim of causal superiority."

@@ -1,0 +1,1 @@
+{"memories":[{"text":"Assuming all header arrays contain nested pairs causes flat headers to be ignored. Detect the array format and scan flat lists two elements at a time, preserving existing header formats, case-insensitive matching, first-value selection, and report behavior.","score":0.10012245554470225}]}

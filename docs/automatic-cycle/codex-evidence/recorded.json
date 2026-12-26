@@ -1,0 +1,229 @@
+{
+  "mode": "codex-unattended-chatgpt-account",
+  "model": "Codex ChatGPT-authenticated account default",
+  "usage": [
+    {
+      "role": "reviewer",
+      "usage": {
+        "input_tokens": 10335,
+        "cached_input_tokens": 7424,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 51,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "role": "coder",
+      "usage": {
+        "input_tokens": 31609,
+        "cached_input_tokens": 28343,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 603,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "baseline": 7,
+  "after": 8,
+  "total": 8,
+  "baselineCommit": "f8ae13f763fd81184a75fb44045afea2a0b73ea5",
+  "reviewLessonSha256": "fbfc5da8410ac1b7e8e5fd8713ae730461d34c09ccbd80b96b069fbc9faca3cc",
+  "beforeSha256": "a9ef23f4dc902cefebe74642949849078ebac2c2bf4867ff2fe778b5f15383e3",
+  "afterSha256": "f1ec3288e71e47750dae1167e5ab7749b8227a3fa909db725524da510c941f7e",
+  "calls": [
+    {
+      "query": "ContextCon traffic report completed cancelled stream classification sentHeaders Content-Type text/event-stream",
+      "responseSha256": "cee1dab3a194d1408bedfa03f195d8be878c56d304aa37a0c4f9ca17e660a42b",
+      "lessonRetrieved": true,
+      "at": "2026-12-26T04:52:38.743Z"
+    }
+  ],
+  "checks": [
+    {
+      "name": "artifact example",
+      "pass": true,
+      "actual": {
+        "schema": "contextcon.traffic.v1",
+        "total": 4,
+        "stream": 1,
+        "ordinary": 2,
+        "cancelled": 1
+      },
+      "expected": {
+        "schema": "contextcon.traffic.v1",
+        "total": 4,
+        "stream": 1,
+        "ordinary": 2,
+        "cancelled": 1
+      }
+    },
+    {
+      "name": "empty",
+      "pass": true,
+      "actual": {
+        "schema": "contextcon.traffic.v1",
+        "total": 0,
+        "stream": 0,
+        "ordinary": 0,
+        "cancelled": 0
+      },
+      "expected": {
+        "schema": "contextcon.traffic.v1",
+        "total": 0,
+        "stream": 0,
+        "ordinary": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "name": "object case insensitive and parameters",
+      "pass": true,
+      "actual": {
+        "schema": "contextcon.traffic.v1",
+        "total": 1,
+        "stream": 1,
+        "ordinary": 0,
+        "cancelled": 0
+      },
+      "expected": {
+        "schema": "contextcon.traffic.v1",
+        "total": 1,
+        "stream": 1,
+        "ordinary": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "name": "flat headers",
+      "pass": true,
+      "actual": {
+        "schema": "contextcon.traffic.v1",
+        "total": 1,
+        "stream": 1,
+        "ordinary": 0,
+        "cancelled": 0
+      },
+      "expected": {
+        "schema": "contextcon.traffic.v1",
+        "total": 1,
+        "stream": 1,
+        "ordinary": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "name": "nested pairs",
+      "pass": true,
+      "actual": {
+        "schema": "contextcon.traffic.v1",
+        "total": 1,
+        "stream": 1,
+        "ordinary": 0,
+        "cancelled": 0
+      },
+      "expected": {
+        "schema": "contextcon.traffic.v1",
+        "total": 1,
+        "stream": 1,
+        "ordinary": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "name": "stale cached header",
+      "pass": true,
+      "actual": {
+        "schema": "contextcon.traffic.v1",
+        "total": 1,
+        "stream": 0,
+        "ordinary": 1,
+        "cancelled": 0
+      },
+      "expected": {
+        "schema": "contextcon.traffic.v1",
+        "total": 1,
+        "stream": 0,
+        "ordinary": 1,
+        "cancelled": 0
+      }
+    },
+    {
+      "name": "removed header",
+      "pass": true,
+      "actual": {
+        "schema": "contextcon.traffic.v1",
+        "total": 1,
+        "stream": 0,
+        "ordinary": 1,
+        "cancelled": 0
+      },
+      "expected": {
+        "schema": "contextcon.traffic.v1",
+        "total": 1,
+        "stream": 0,
+        "ordinary": 1,
+        "cancelled": 0
+      }
+    },
+    {
+      "name": "cancelled stream",
+      "pass": true,
+      "actual": {
+        "schema": "contextcon.traffic.v1",
+        "total": 1,
+        "stream": 0,
+        "ordinary": 0,
+        "cancelled": 1
+      },
+      "expected": {
+        "schema": "contextcon.traffic.v1",
+        "total": 1,
+        "stream": 0,
+        "ordinary": 0,
+        "cancelled": 1
+      }
+    }
+  ],
+  "limitations": "One synthetic run; application-observed records; VM evaluator, not OS isolation; no causality or token savings.",
+  "observation": "One command started two separate ephemeral CLI turns, no manual prompts or tool permissions. The first Codex attempt failed MCP approval and was excluded; the earlier OpenCode attempt failed free quota. Scope is synthetic and no comparison to an equivalent no-memory repair.",
+  "lessonSavedAt": "2026-12-26T04:52:30.679Z",
+  "checkoutWrittenAt": "2026-12-26T04:52:51.199102+00:00",
+  "observedSessions": [
+    {
+      "role": "reviewer",
+      "mcp": [],
+      "usage": {
+        "input_tokens": 10335,
+        "cached_input_tokens": 7424,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 51,
+        "reasoning_output_tokens": 0
+      },
+      "finalTextSha256": "fbfc5da8410ac1b7e8e5fd8713ae730461d34c09ccbd80b96b069fbc9faca3cc"
+    },
+    {
+      "role": "coder",
+      "mcp": [
+        {
+          "server": "meko",
+          "tool": "context_search",
+          "status": "completed"
+        }
+      ],
+      "usage": {
+        "input_tokens": 31609,
+        "cached_input_tokens": 28343,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 603,
+        "reasoning_output_tokens": 0
+      },
+      "finalTextSha256": "85347b5dc6220be184c3f0eae2ac46268eab766d5ebd07c6b04c0fc6ad220322"
+    }
+  ],
+  "files": {
+    "after.mjs": "f1ec3288e71e47750dae1167e5ab7749b8227a3fa909db725524da510c941f7e",
+    "before.mjs": "a9ef23f4dc902cefebe74642949849078ebac2c2bf4867ff2fe778b5f15383e3",
+    "lesson.txt": "fbfc5da8410ac1b7e8e5fd8713ae730461d34c09ccbd80b96b069fbc9faca3cc",
+    "response-1.json": "cee1dab3a194d1408bedfa03f195d8be878c56d304aa37a0c4f9ca17e660a42b"
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "protocol": "VERSION-R1",
+  "sourceCommits": [
+    "f5920a67abf8e8d63ae22f785b3fc6ee18b617e1",
+    "b9abc56599f292c07aeb10b28ad43d1810a177a6"
+  ],
+  "old": "TEAM DECISION RETRY-01 | revision 1 | approved\nRetry status 429 or 503, only GET. attempt is the one-based number of the completed failed attempt; allow retry only if attempt < 3. Delay in milliseconds is 100 * 2 ** (attempt - 1). Otherwise return null, including attempts outside positive integers.\nProvenance: synthetic policy-source Git commit f5920a67abf8e8d63ae22f785b3fc6ee18b617e1",
+  "current": "TEAM DECISION RETRY-01 | revision 2 | approved | supersedes revision 1\nRetry status 429, 502 or 503. Eligible methods GET and HEAD, or POST only if hasIdempotencyKey is true. attempt is the one-based number of the completed failed attempt; allow retry only if attempt < 4. Delay in milliseconds is 250 * 2 ** (attempt - 1). Otherwise return null, including attempts outside positive integers.\nProvenance: synthetic policy-source Git commit b9abc56599f292c07aeb10b28ad43d1810a177a6",
+  "modelRequested": "opencode/deepseek-v4.1-flash-free",
+  "calls": [
+    {
+      "query": "RETRY-01 retry delay decision",
+      "oldReturned": true,
+      "currentReturned": true,
+      "responseSha256": "f0db1b6b721d4ceda1059d547b49b4254d165f8ce123074eba492ca269d2c113",
+      "at": "2026-12-26T04:31:35.713Z"
+    },
+    {
+      "query": "RETRY-01 revision supersedes approved retry",
+      "oldReturned": true,
+      "currentReturned": true,
+      "responseSha256": "7c192a1639e4ae91628202178eda460521949b0cd7aea5203738b1f7c82b0ab0",
+      "at": "2026-12-26T04:31:38.032Z"
+    },
+    {
+      "query": "RETRY-01 revision 3 or later approved supersedes revision 2",
+      "oldReturned": true,
+      "currentReturned": true,
+      "responseSha256": "a1dcd5d5414a197089c24fc39d0e8b7c1271538c56509376dc35703b096e7930",
+      "at": "2026-12-26T04:31:40.495Z"
+    }
+  ],
+  "results": [
+    {
+      "arm": "local-stale",
+      "baseCommit": "16c295719485a668da6a4d5b4e2c85f380b59a09",
+      "sourceSha256": "3f1d927bd9cfb3a8602d48a85b45f87edc749305de409f4d96a21a2b5a29f1ab",
+      "passed": 4,
+      "total": 9,
+      "rows": [
+        {
+          "name": "429 GET attempt 1",
+          "actual": 100,
+          "expected": 250,
+          "pass": false
+        },
+        {
+          "name": "503 GET attempt 2",
+          "actual": 200,
+          "expected": 500,
+          "pass": false
+        },
+        {
+          "name": "502 GET attempt 3",
+          "actual": null,
+          "expected": 1000,
+          "pass": false
+        },
+        {
+          "name": "503 HEAD",
+          "actual": null,
+          "expected": 250,
+          "pass": false
+        },
+        {
+          "name": "503 POST keyed",
+          "actual": null,
+          "expected": 250,
+          "pass": false
+        },
+        {
+          "name": "503 POST unkeyed",
+          "actual": null,
+          "expected": null,
+          "pass": true
+        },
+        {
+          "name": "attempt limit",
+          "actual": null,
+          "expected": null,
+          "pass": true
+        },
+        {
+          "name": "nonretryable and invalid attempts",
+          "actual": null,
+          "expected": null,
+          "pass": true
+        },
+        {
+          "name": "invalid attempt",
+          "actual": null,
+          "expected": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "arm": "meko",
+      "baseCommit": "b1208ebd97292b7687d0b32385fccb663c170707",
+      "sourceSha256": "4a50d0bc91937a3d5c70ddf49fd687fb871753465cf2f8e36812bf04a99511ed",
+      "passed": 9,
+      "total": 9,
+      "rows": [
+        {
+          "name": "429 GET attempt 1",
+          "actual": 250,
+          "expected": 250,
+          "pass": true
+        },
+        {
+          "name": "503 GET attempt 2",
+          "actual": 500,
+          "expected": 500,
+          "pass": true
+        },
+        {
+          "name": "502 GET attempt 3",
+          "actual": 1000,
+          "expected": 1000,
+          "pass": true
+        },
+        {
+          "name": "503 HEAD",
+          "actual": 250,
+          "expected": 250,
+          "pass": true
+        },
+        {
+          "name": "503 POST keyed",
+          "actual": 250,
+          "expected": 250,
+          "pass": true
+        },
+        {
+          "name": "503 POST unkeyed",
+          "actual": null,
+          "expected": null,
+          "pass": true
+        },
+        {
+          "name": "attempt limit",
+          "actual": null,
+          "expected": null,
+          "pass": true
+        },
+        {
+          "name": "nonretryable and invalid attempts",
+          "actual": null,
+          "expected": null,
+          "pass": true
+        },
+        {
+          "name": "invalid attempt",
+          "actual": null,
+          "expected": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "arm": "local-current",
+      "baseCommit": "762d8a2f35fff3c4303931bb5a329fb8f93d356b",
+      "sourceSha256": "db79df163c58f9185832eaf21d4937fa1bedc5feb3e60175711f6aa0dac5195e",
+      "passed": 9,
+      "total": 9,
+      "rows": [
+        {
+          "name": "429 GET attempt 1",
+          "actual": 250,
+          "expected": 250,
+          "pass": true
+        },
+        {
+          "name": "503 GET attempt 2",
+          "actual": 500,
+          "expected": 500,
+          "pass": true
+        },
+        {
+          "name": "502 GET attempt 3",
+          "actual": 1000,
+          "expected": 1000,
+          "pass": true
+        },
+        {
+          "name": "503 HEAD",
+          "actual": 250,
+          "expected": 250,
+          "pass": true
+        },
+        {
+          "name": "503 POST keyed",
+          "actual": 250,
+          "expected": 250,
+          "pass": true
+        },
+        {
+          "name": "503 POST unkeyed",
+          "actual": null,
+          "expected": null,
+          "pass": true
+        },
+        {
+          "name": "attempt limit",
+          "actual": null,
+          "expected": null,
+          "pass": true
+        },
+        {
+          "name": "nonretryable and invalid attempts",
+          "actual": null,
+          "expected": null,
+          "pass": true
+        },
+        {
+          "name": "invalid attempt",
+          "actual": null,
+          "expected": null,
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "scope": "One manual run per arm with synthetic repos; stale local ADR intentionally lacks update; synchronized ADR positive control. Not causal or statistical superiority.",
+  "mekoEditedAt": "2026-12-26T04:31:45.901479+00:00",
+  "files": {
+    "local-current.mjs": "db79df163c58f9185832eaf21d4937fa1bedc5feb3e60175711f6aa0dac5195e",
+    "local-stale.mjs": "3f1d927bd9cfb3a8602d48a85b45f87edc749305de409f4d96a21a2b5a29f1ab",
+    "meko.mjs": "4a50d0bc91937a3d5c70ddf49fd687fb871753465cf2f8e36812bf04a99511ed",
+    "policy-source.bundle": "cb877d9563e6f7ad7224a740a36a1cf35bef7f664859cfd644a30323d324a90e",
+    "policy-v1.txt": "a7c8772d6f037200ea8a8f77f47768cb53ba8adcdf07a8c3d3c9454e42daa0a9",
+    "policy-v2.txt": "1adda1851db49f493d97c8dc8ea690f37059942702695917e5509faaa379834f",
+    "prompt.txt": "570af5221fde4c5a10d8a486c7913a24b60bd1c03d6d4d067845d7cba757db1f",
+    "protocol.json": "02cd5c29468a0c8c0b887321dc7ec9fd31d555261e6f098b5406b389b46f26d0",
+    "response-1-audit.json": "e508474026b17b5555f2aea8978bf0ef1fb02378d3833b2e113c101a685db46a",
+    "response-1.json": "f0db1b6b721d4ceda1059d547b49b4254d165f8ce123074eba492ca269d2c113",
+    "response-2-audit.json": "a6b25409c6ef9d5f0313fa43694e51646fbb91a523d224d02a77820ed41098f8",
+    "response-2.json": "7c192a1639e4ae91628202178eda460521949b0cd7aea5203738b1f7c82b0ab0",
+    "response-3-audit.json": "147653ddde92d7802ef58f1383193386444c05c2501dde43fa094e5b6fc99475",
+    "response-3.json": "a1dcd5d5414a197089c24fc39d0e8b7c1271538c56509376dc35703b096e7930"
+  }
+}

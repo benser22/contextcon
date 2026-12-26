@@ -1,0 +1,8 @@
+{
+  "freshReadAt": "2026-12-26T04:36:34.817Z",
+  "freshSha256": "a3269736ba4651337c652b321151961f8736918f32e27ba05a8e994dc1947457",
+  "historicalObservedSha256": "b264b830e6fa9b115d74d5e432a28ca12d8bea9d8c93df2dc325e050cdf726b8",
+  "exactLesson": true,
+  "exactResponseMatch": false,
+  "scope": "New read; original response body was not persisted"
+}
