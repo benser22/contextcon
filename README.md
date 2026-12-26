@@ -6,6 +6,8 @@ This repository contains the corrected TypeScript API, independent HTTP checks, 
 
 [Open the hosted interactive demo](https://benser22.github.io/contextcon/) (recorded synthetic evidence; no live Meko connection).
 
+[Watch the final submission video (4:45)](https://youtu.be/bglYS_vI_-o).
+
 ## Results at a glance
 
 | Evidence | Recorded outcome |
