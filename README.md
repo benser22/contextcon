@@ -1,14 +1,23 @@
 # ContextCon · One Memory, Every Coding Agent
 
-Challenge 01. ContextCon is a reproducible demonstration of shared engineering context across coding agents. Meko stores decisions and review diagnoses, indexes a reporting standard, and serves a content-addressed example artifact. In the final workflow, a fresh OpenCode agent chooses its own query and artifact reference via a scoped MCP gateway.
+Challenge 01. ContextCon lets coding agents share engineering decisions and review lessons through Meko instead of repeating them in every workspace.
 
-This repository contains the corrected TypeScript API, independent HTTP checks, an English/Spanish evidence replay, and an optional local Meko example. All addresses below are **local development endpoints**, not deployed links. No accounts or model calls are needed for the replay or tests.
+**Review → Meko → fresh coding agent.** A reviewer diagnosed a known failing HTTP-reporting check; the supervisor saved the lesson in Meko, and a separate agent retrieved it with its own MCP query before repairing the code. The supervisor evaluated the frozen first submissions: **7/8 → 8/8**. In a separate one-command Codex CLI run, both sessions and the handoff completed without manual prompts; the original MCP response was captured and its exact hash verified. [AUTO-CYCLE evidence and replay](docs/automatic-cycle/README.md).
 
-[Open the hosted interactive demo](https://benser22.github.io/contextcon/) (recorded synthetic evidence; no live Meko connection).
+**Keep cross-repository decisions current.** When RETRY-01 changed, three isolated consumer repositories received the same task. The agent using a stale local ADR scored **4/9**. The agent using Meko retrieved both revisions of RETRY-01, chose the current one (revision 2), and scored **9/9** without a local ADR copy. The agent using a synchronized local ADR also scored **9/9**. [VERSION-R1 evidence and replay](docs/version-transfer/README.md).
 
-[Watch the final submission video (4:45)](https://youtu.be/bglYS_vI_-o).
+[Open the hosted interactive demo](https://benser22.github.io/contextcon/) · [Watch the final submission video (4:45)](https://youtu.be/bglYS_vI_-o).
+
+**What is demonstrated:** a shared retrieval interface for decisions, review diagnoses, indexed knowledge, and artifacts across independent workspaces. These are recorded synthetic workflow observations. The reviewer knew the failing case; there was no memory-free repair control. The synchronized ADR matched Meko, so neither experiment establishes general causal superiority or provider token savings. OpenCode CLI quota and an initial Codex MCP permission failure were recorded separately. Offline replays verify the recorded evidence, not model reasoning or the origin of historical sessions.
 
 ## Results at a glance
+
+| Evidence | Recorded outcome |
+|---|---|
+| [AUTO-CYCLE](docs/automatic-cycle/README.md): supervised and unattended handoffs | 7/8 to 8/8 in each; exact original Codex MCP response captured |
+| [VERSION-R1](docs/version-transfer/README.md): policy update across repositories | Stale ADR 4/9; Meko 9/9; synchronized ADR 9/9 |
+
+### Supporting experiments
 
 | Evidence | Recorded outcome |
 |---|---|
@@ -17,17 +26,21 @@ This repository contains the corrected TypeScript API, independent HTTP checks, 
 | [TRAFFIC-R1](docs/traffic-r1/README.md): fixed multi-source retrieval | 8/8 report checks |
 | [NATIVE-01](docs/native-mcp/README.md): agent-chosen MCP retrieval | 2 memories, 1 indexed standard, verified 657-byte artifact, 8/8 report checks |
 | [ABLATION-R1](docs/ablation-r1/README.md): equal knowledge + distractors, without/with memories | 7/8 vs 8/8; two searches and one artifact read each |
-| [AUTO-CYCLE](docs/automatic-cycle/README.md): manually started agents, automatic handoff | 7/8 to 8/8; supervised DeepSeek handoff and separate unattended Codex 7/8 to 8/8, exact original response captured |
-| [VERSION-R1](docs/version-transfer/README.md): policy update across Git repositories | Stale ADR 4/9; Meko 9/9; synchronized ADR 9/9 |
 
-**What Meko adds:** one shared retrieval interface for decisions, review diagnoses, indexed knowledge and artifacts across independent workspaces. In NATIVE-01 the agent chose its query, selected the referenced artifact, then edited code. Observed tool calls were written and read back as Meko conversation messages. The new VERSION-R1 example shows distribution of an updated decision without a copied local ADR; the synchronized ADR performs equally well. It does not establish superiority over an equally informed ADR or measure provider token savings. AUTO-CYCLE includes a supervised DeepSeek handoff and a separate one-command, unattended Codex CLI run. OpenCode CLI quota and an initial Codex MCP permission failure were recorded separately.
+In NATIVE-01, Meko stored and indexed memories, a reporting standard and a content-addressed example artifact. A fresh OpenCode agent chose its own query and artifact reference through a scoped MCP gateway, then edited code. Observed tool calls were written and read back as Meko conversation messages.
+
+## Reproduce the evidence
+
+This repository contains the corrected TypeScript API, independent HTTP checks, an English/Spanish evidence replay, and an optional local Meko example. The hosted demo and unlisted video are accessible by link; the localhost endpoints below are local development endpoints. No accounts or model calls are needed for the replay or tests.
 
 Quick recorded replay, no model calls, no Meko, no package installation:
 
     node docs/web-replay/serve.mjs
 
-Open http://127.0.0.1:4186/ and select LEARN-01 or Agent-chosen MCP. The hosted version is the same static replay when deployed. For a fresh local Meko verification use the separate historical demonstration below. For new agent-chosen runs, see [NATIVE-01 instructions](docs/native-mcp/README.md). Offline checks:
+Open http://127.0.0.1:4186/ to see AUTO-CYCLE first, followed by VERSION-R1. The hosted demo is the same static replay. For a fresh local Meko verification use the separate historical demonstration below. For new agent-chosen runs, see [NATIVE-01 instructions](docs/native-mcp/README.md). Offline checks:
 
+    node docs/automatic-cycle/replay.mjs --codex
+    node docs/version-transfer/replay.mjs
     node docs/bridges/smoke.mjs
     node docs/learn-01/replay.mjs
     node docs/traffic-r1/verify-receipt.mjs
@@ -36,8 +49,6 @@ Open http://127.0.0.1:4186/ and select LEARN-01 or Agent-chosen MCP. The hosted 
     node docs/native-mcp/check-report.mjs
     node docs/ablation-r1/replay.mjs
     node docs/automatic-cycle/replay.mjs
-    node docs/automatic-cycle/replay.mjs --codex
-    node docs/version-transfer/replay.mjs
 
 For a short live Meko transport and test replay, with the local container started:
 
