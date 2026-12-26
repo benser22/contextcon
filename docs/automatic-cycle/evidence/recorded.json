@@ -1,0 +1,33 @@
+{
+  "mode": "manual-invocation-real-agents-automatic-handoff",
+  "modelRequested": "opencode/deepseek-v4.1-flash-free",
+  "modelSelection": "user-supervised, not independently authenticated",
+  "lessonSha256": "214c52b03eb5964d344ef573df6a603edf2cad81f714b784749f4493c988d279",
+  "lessonSavedAt": "2026-12-26T04:15:17.718Z",
+  "agentEditedAt": "2026-12-26T04:16:43.623594+00:00",
+  "calls": [
+    {
+      "query": "report.mjs report(records) reviewer lesson bug fix",
+      "responseSha256": "0808643e14e95c5239efaa23b75caae579227e3126e7cdf4672d8580644c5f76",
+      "lessonRetrieved": false,
+      "at": "2026-12-26T04:16:30.974Z"
+    },
+    {
+      "query": "ContextCon traffic report stream ordinary cancelled sentHeaders content-type",
+      "responseSha256": "b264b830e6fa9b115d74d5e432a28ca12d8bea9d8c93df2dc325e050cdf726b8",
+      "lessonRetrieved": true,
+      "at": "2026-12-26T04:16:35.355Z"
+    }
+  ],
+  "baseline": 7,
+  "after": 8,
+  "total": 8,
+  "files": {
+    "after.mjs": "61534d5eb431303e2b312be6e535afd4672a7612cd0e46b7a0bfbdb8eba26758",
+    "before.mjs": "a9ef23f4dc902cefebe74642949849078ebac2c2bf4867ff2fe778b5f15383e3",
+    "coder-prompt.txt": "7955de11ad2b060c002900991f94c8c8eabab72cdc8aa96abde21a77266f9e0b",
+    "lesson.txt": "214c52b03eb5964d344ef573df6a603edf2cad81f714b784749f4493c988d279",
+    "reviewer-prompt.txt": "650cd2a02d076fa8439d86cc0ee3ad5e7cce6165718c31b3ec7068e7993b316d"
+  },
+  "limits": "One synthetic run, two manually invoked sessions. Exact native Meko conversation readback verified by gateway; evidence compiled by application, not cryptographically authenticated. Source is first unmodified agent submission; harness checkout appended one newline. No claim of causal superiority."
+}

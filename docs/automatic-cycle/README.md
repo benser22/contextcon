@@ -31,3 +31,20 @@ Optional --repo PATH_TO_SYNTHETIC_GIT_CHECKOUT reads only report.mjs into a new 
 
 The VM evaluator is not an OS sandbox. It checks pure report implementations without imports or external capabilities; review any unexpected output before further execution. Each run uses a new Meko datapack and separate native conversations, and stores private raw receipts outside the source checkout. A verified retrieval is not proof of causality or model reasoning. The actual live-agent run was not completed on the initial attempt: the free OpenCode provider returned HTTP 429. No paid model, retry, or fallback was used.
 
+
+## Human-triggered real-agent validation
+
+The first automatic CLI attempt returned HTTP 429; the free OpenCode Desktop model accepted both manually submitted prompts. The supervisor creates the reviewer workspace, awaits the first lesson file, writes and retrieves its exact trimmed text in a fresh Meko datapack, creates the second workspace, exposes scoped MCP, observes the first successful retrieval, and evaluates the first changed source. No lesson is pasted into the second agent's prompt. Run:
+  
+    node docs/automatic-cycle/cycle.mjs --manual --container YOUR_LOCAL_MEKO_CONTAINER
+
+Recorded result: 7/8 before, 8/8 after. The coder's first query missed the exact lesson; its independently reformulated query recovered it. Native conversation readback included the observed response digest. File timestamps place the edit after retrieval; timestamps and application receipts are not independent proof of agent reasoning or historical authenticity. The source is preserved byte-for-byte; the original cycle's scratch checkout added one final newline. Both passed the original evaluator. This was a manually initiated agent workflow with automatic handoff, not a proven fully unattended model cycle. The fix is scoped to tested header representations, not arbitrary Node headers or statistically superior results.
+
+Replay: node docs/automatic-cycle/replay.mjs
+
+## Short live demo
+
+    node docs/automatic-cycle/demo.mjs --container YOUR_LOCAL_MEKO_CONTAINER
+
+Shows the actual recorded first and second agent queries, re-runs the original evaluator, then performs a **new actual Meko write and read** of the exact agent-generated lesson in a fresh isolated datapack with distinct reviewer/reader conversations. The replay does not create new model output. Omit --container for the offline replay. No changes to the source repository, no push, no paid model.
+
